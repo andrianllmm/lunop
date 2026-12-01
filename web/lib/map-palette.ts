@@ -11,8 +11,14 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl"
 
 export type MapTheme = "light" | "dark"
-type Paint = Record<string, string | number>
+type Paint = Record<string, unknown>
 type Rule = { match: RegExp; light: Paint; dark: Paint }
+
+/**
+ * Roads fade when the whole city shows, so the priority colors under them read as areas
+ * rather than fragments, and come back in full at street level.
+ */
+const ROAD_FADE = ["interpolate", ["linear"], ["zoom"], 12, 0.3, 15, 1]
 
 const RULES: Rule[] = [
   {
@@ -65,23 +71,23 @@ const RULES: Rule[] = [
   // Roads: casings first, then major roads a step stronger than minor ones.
   {
     match: /_casing$/,
-    light: { "line-color": "#d3dce8" },
-    dark: { "line-color": "#08101c" },
+    light: { "line-color": "#d3dce8", "line-opacity": ROAD_FADE },
+    dark: { "line-color": "#08101c", "line-opacity": ROAD_FADE },
   },
   {
     match: /_(link|secondary_tertiary|trunk_primary|motorway|motorway_link)$/,
-    light: { "line-color": "#ffffff" },
-    dark: { "line-color": "#364766" },
+    light: { "line-color": "#ffffff", "line-opacity": ROAD_FADE },
+    dark: { "line-color": "#364766", "line-opacity": ROAD_FADE },
   },
   {
     match: /_(minor|service_track|street|path_pedestrian)$/,
-    light: { "line-color": "#ffffff" },
-    dark: { "line-color": "#223150" },
+    light: { "line-color": "#ffffff", "line-opacity": ROAD_FADE },
+    dark: { "line-color": "#223150", "line-opacity": ROAD_FADE },
   },
   {
     match: /_rail(_hatching)?$/,
-    light: { "line-color": "#c3ccd9" },
-    dark: { "line-color": "#2c3a55" },
+    light: { "line-color": "#c3ccd9", "line-opacity": ROAD_FADE },
+    dark: { "line-color": "#2c3a55", "line-opacity": ROAD_FADE },
   },
   {
     match: /^building$/,
