@@ -1,8 +1,10 @@
 "use client"
 
-import { useMemo, useState, type ReactNode } from "react"
+import type { StyleSpecification } from "maplibre-gl"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 
 import { Map, MapControls, MapGeoJSON, MapMarker, MarkerContent, MarkerPopup, MarkerTooltip, useMap } from "@/components/ui/map"
+import { paintStyle } from "@/lib/map-palette"
 import type { Barangay } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -48,10 +50,54 @@ function bounds(features: BarangayFeature[]): [[number, number], [number, number
   ]
 }
 
-/** First label layer of the basemap, so polygons draw under place names. */
+/* OpenFreeMap's Liberty: detailed roads, labels and 3D buildings. */
+const LIBERTY = "https://tiles.openfreemap.org/styles/liberty"
+
+/** Tilt that shows Liberty's 3D buildings when zoomed in, while the city still reads as a map. */
+const PITCH = 40
+
+let liberty: Promise<StyleSpecification> | undefined
+
+/** Liberty's style JSON, fetched once per page load and shared by every map. */
+function loadLiberty() {
+  liberty ??= fetch(LIBERTY).then((r) => {
+    if (!r.ok) throw new Error(`Liberty style: ${r.status}`)
+    return r.json() as Promise<StyleSpecification>
+  })
+  liberty.catch(() => (liberty = undefined))
+  return liberty
+}
+
+/**
+ * Liberty recolored for both themes before MapLibre draws it, so the stock colors never flash.
+ * Undefined while loading; null if it failed, so the map falls back to a blank base.
+ */
+function useBasemapStyles() {
+  const [styles, setStyles] = useState<{ light: StyleSpecification; dark: StyleSpecification } | null>()
+  useEffect(() => {
+    let live = true
+    loadLiberty().then(
+      (style) => live && setStyles({ light: paintStyle(style, "light"), dark: paintStyle(style, "dark") }),
+      () => live && setStyles(null),
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+  return styles
+}
+
+/** First label layer of the basemap, so overlays draw under place names. */
 function useLabelLayer() {
   const { map, isLoaded } = useMap()
   return isLoaded ? map?.getStyle().layers.find((l) => l.type === "symbol")?.id : undefined
+}
+
+/** The flat building layer, so priority colors sit on the ground with 3D buildings above them. */
+function useGroundLayer() {
+  const { map, isLoaded } = useMap()
+  const label = useLabelLayer()
+  return isLoaded && map?.getLayer("building") ? "building" : label
 }
 
 function Polygons({
@@ -68,6 +114,7 @@ function Polygons({
   onSelect?: (psgc: string) => void
 }) {
   const beforeId = useLabelLayer()
+  const groundId = useGroundLayer()
   const { resolvedTheme } = useMap()
   return (
     <>
@@ -81,7 +128,7 @@ function Polygons({
         interactive={!!(onHover || onSelect)}
         onHover={(e) => onHover?.(e ? String(e.feature.properties?.psgc) : null)}
         onClick={(e) => (onSelect ?? onHover)?.(String(e.feature.properties?.psgc))}
-        beforeId={beforeId}
+        beforeId={groundId}
       />
       <MapGeoJSON
         id="outlined"
@@ -121,8 +168,9 @@ function Lines({ data }: { data: GeoJSON.FeatureCollection }) {
 }
 
 /**
- * Barangay polygons over an OpenFreeMap basemap. Missing tiles leave a blank background;
- * opened offline, it skips the basemap so the polygons still draw.
+ * Barangay polygons over OpenFreeMap's Liberty in LUNOP's colors, tilted so 3D buildings
+ * show when zoomed in. Missing tiles leave a blank background; opened offline, or if the
+ * style can't load, it skips the basemap so the polygons still draw.
  */
 export function BarangayMap({
   features,
@@ -150,6 +198,8 @@ export function BarangayMap({
   className?: string
 }) {
   const [offline] = useState(() => typeof navigator !== "undefined" && !navigator.onLine)
+  const styles = useBasemapStyles()
+  const base = offline || styles === null ? { blank: true } : styles ? { styles } : { blank: true, loading: true }
   const initialBounds = useMemo(() => bounds(features), [features])
   const filled = useMemo(
     () => ({
@@ -172,7 +222,7 @@ export function BarangayMap({
 
   return (
     <div className={cn("relative h-96 w-full overflow-hidden rounded-md border", className)}>
-      <Map bounds={initialBounds} fitBoundsOptions={{ padding: 16 }} blank={offline} cooperativeGestures>
+      <Map bounds={initialBounds} fitBoundsOptions={{ padding: 16 }} pitch={PITCH} maxPitch={70} {...base} cooperativeGestures>
         <Polygons filled={filled} outlines={outlines} selected={highlight} onHover={onHover} onSelect={onSelect} />
         {lines && <Lines data={lines} />}
         {points.map((p) => (
