@@ -47,6 +47,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body>
+        {/* First stop for keyboard users: jump past the masthead and nav. */}
+        <a
+          href="#main"
+          className="sr-only z-50 bg-strip font-semibold text-strip-foreground focus:not-sr-only focus:fixed focus:px-4 focus:py-3 focus:shadow-lg focus:top-2 focus:left-2 focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+        >
+          Skip to main content
+        </a>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
