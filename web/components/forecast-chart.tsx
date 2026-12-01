@@ -1,15 +1,15 @@
 "use client"
 
-import { Bar, ComposedChart, Area, CartesianGrid, Line, ReferenceLine, XAxis, YAxis } from "recharts"
+import { Area, Bar, CartesianGrid, ComposedChart, Line, ReferenceDot, ReferenceLine, XAxis, YAxis } from "recharts"
 
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { fmtDate } from "@/lib/format"
 import type { Forecast } from "@/lib/types"
 
 const chartConfig = {
-  cases: { label: "Actual cases", color: "var(--chart-3)" },
-  expected: { label: "Expected", color: "var(--destructive)" },
-  band: { label: "Likely range", color: "var(--destructive)" },
+  cases: { label: "Actual cases", color: "var(--chart-5)" },
+  expected: { label: "Expected", color: "var(--primary)" },
+  band: { label: "Likely range", color: "var(--primary)" },
   baseline: { label: "Usual", color: "var(--muted-foreground)" },
 } satisfies ChartConfig
 
@@ -24,9 +24,10 @@ export function ForecastChart({ bulletin, actual = [] }: { bulletin: Forecast; a
     rows.set(w.week_start, { ...row, expected: w.expected, band: [w.lo, w.hi] })
   }
   const data = [...rows.values()].sort((a, b) => a.week.localeCompare(b.week))
+  const peak = bulletin.weeks.reduce((a, b) => (b.expected > a.expected ? b : a))
 
   return (
-    <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full">
+    <ChartContainer config={chartConfig} className="aspect-auto h-72 w-full">
       <ComposedChart data={data} margin={{ left: -16, right: 8 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="week" tickLine={false} axisLine={false} tickFormatter={(w: string) => fmtDate(w)} minTickGap={16} />
@@ -36,9 +37,18 @@ export function ForecastChart({ bulletin, actual = [] }: { bulletin: Forecast; a
         />
         <ReferenceLine x={bulletin.issued} stroke="var(--foreground)" strokeDasharray="3 3" label={{ value: "Issued", position: "insideTopLeft", className: "fill-muted-foreground text-xs" }} />
         {actual.length > 0 && <Bar dataKey="cases" fill="var(--color-cases)" fillOpacity={0.5} maxBarSize={40} isAnimationActive={false} />}
-        <Area dataKey="band" stroke="none" fill="var(--color-band)" fillOpacity={0.15} isAnimationActive={false} />
+        <Area dataKey="band" stroke="none" fill="var(--color-band)" fillOpacity={0.12} isAnimationActive={false} />
         <Line dataKey="baseline" stroke="var(--color-baseline)" strokeDasharray="4 4" dot={false} isAnimationActive={false} />
-        <Line dataKey="expected" stroke="var(--color-expected)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+        <Line dataKey="expected" stroke="var(--color-expected)" strokeWidth={2.5} dot={{ r: 3.5, fill: "var(--background)", strokeWidth: 2 }} activeDot={{ r: 5 }} isAnimationActive={false} />
+        <ReferenceDot
+          x={peak.week_start}
+          y={peak.expected}
+          r={5}
+          fill="var(--color-expected)"
+          stroke="var(--background)"
+          strokeWidth={2}
+          label={{ value: `Peak ${Math.round(peak.expected)}`, position: "top", offset: 10, className: "fill-foreground text-xs font-semibold" }}
+        />
         <ChartLegend content={<ChartLegendContent />} />
       </ComposedChart>
     </ChartContainer>
