@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from "lucide-r
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Bar, BarChart, Cell, ReferenceLine, XAxis } from "recharts"
 
+import { LoadError } from "@/components/load-error"
 import { BarangayMap, UNFILLED, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
 import { DecisionCard } from "@/components/decision-card"
 import { ForecastChart } from "@/components/forecast-chart"
@@ -107,7 +108,7 @@ export function ReplayView() {
   const fill = useCallback((b: Barangay) => rainColor(day?.rain.get(b.psgc)), [day])
   const outlined = useMemo(() => new Set(day?.countdowns.keys()), [day])
 
-  if (error) return <p className="text-sm text-destructive">Could not load replay data ({error}).</p>
+  if (error) return <LoadError what="the past flood events" detail={error} />
   if (!events || !geo || !day || !bundle) return <Skeleton className="h-[40rem] w-full" />
 
   const event = events.find((e) => e.event_id === eventId)!

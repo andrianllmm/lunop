@@ -3,6 +3,7 @@
 import { HospitalIcon, HousePlusIcon, PlusIcon, SearchIcon, type LucideIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
+import { LoadError } from "@/components/load-error"
 import { BarangayMap, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
 import { NONE, PriorityLegend, priorityColor } from "@/components/priority-legend"
 import { Badge } from "@/components/ui/badge"
@@ -95,7 +96,7 @@ export function PriorityView() {
     setTab("ranking")
   }, [])
 
-  if (error) return <p className="text-sm text-destructive">Could not load data ({error}).</p>
+  if (error) return <LoadError what="the priority data" detail={error} />
   if (!forecast || !geo || !state || !replays || !facilities || !waterways)
     return <Skeleton className="h-[40rem] w-full" />
 

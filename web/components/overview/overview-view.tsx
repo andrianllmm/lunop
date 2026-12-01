@@ -4,6 +4,7 @@ import { ArrowRightIcon, HistoryIcon } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
+import { LoadError } from "@/components/load-error"
 import { BarangayMap, type BarangayCollection } from "@/components/barangay-map"
 import { DecisionCard, LevelBadge } from "@/components/decision-card"
 import { ForecastChart } from "@/components/forecast-chart"
@@ -58,7 +59,7 @@ export function OverviewView() {
   const fill = useCallback((b: { psgc: string }) => priorityColor(rank.get(b.psgc)), [rank])
   const outlined = useMemo(() => new Set(state?.countdowns.keys()), [state])
 
-  if (error) return <p className="text-sm text-destructive">Could not load forecast data ({error}).</p>
+  if (error) return <LoadError what="the forecast" detail={error} />
   if (!forecast || !geo || !state || !now) return <Skeleton className="h-[40rem] w-full" />
 
   const peak = forecast.weeks.reduce((a, b) => (b.expected > a.expected ? b : a))
