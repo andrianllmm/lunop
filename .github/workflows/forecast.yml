@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.FORECAST_DEPLOY_KEY }}
       - uses: astral-sh/setup-uv@v6
       - name: Predict
         run: cd pipeline && uv run python -m lunop.modeling.predict
