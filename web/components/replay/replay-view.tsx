@@ -4,7 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from "lucide-r
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Bar, BarChart, Cell, ReferenceLine, XAxis } from "recharts"
 
-import { BarangayMap, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
+import { BarangayMap, UNFILLED, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
 import { DecisionCard } from "@/components/decision-card"
 import { ForecastChart } from "@/components/forecast-chart"
 import { Badge } from "@/components/ui/badge"
@@ -35,7 +35,7 @@ const RAIN_BINS: [number, string][] = [
 ]
 
 /** Dry barangays stay see-through so the basemap shows. */
-const DRY = "rgba(0, 0, 0, 0)"
+const DRY = UNFILLED
 
 function rainColor(mm: number | undefined) {
   if (mm === undefined) return DRY

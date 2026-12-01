@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 
-import { BarangayMap, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
+import { BarangayMap, UNFILLED, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -18,7 +18,7 @@ import { DEPTHS, type FloodReport, type Forecast } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 /** Barangays stay see-through so the pins stand out. */
-const PLAIN = "rgba(0, 0, 0, 0)"
+const PLAIN = UNFILLED
 const plain = () => PLAIN
 
 const WINDOWS = [

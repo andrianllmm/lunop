@@ -35,6 +35,11 @@ export type MapPoint = {
 const NAVY = { light: "#0a47c2", dark: "#7aa5f5" }
 /** Boundaries in the basemap's ground color, so they read as gaps between barangays. */
 const GAP = { light: "#ffffff", dark: "#0b1524" }
+/** Boundaries of unfilled barangays, which would vanish in the ground color. */
+const EDGE = { light: "#8a9bb3", dark: "#3a4f6e" }
+
+/** Fill for a barangay with nothing to show: no color, only its boundary. */
+export const UNFILLED = "rgba(0, 0, 0, 0)"
 /** Lighter in dark mode, where full-strength color glares against the dark ground. */
 const FILL_OPACITY = { light: 0.85, dark: 0.7 }
 
@@ -167,7 +172,11 @@ function Polygons({
         id="boundaries"
         data={filled}
         fillPaint={false}
-        linePaint={{ "line-color": GAP[theme], "line-width": BOUNDARY_WIDTH, "line-opacity": 0.9 }}
+        linePaint={{
+          "line-color": ["case", ["==", ["get", "color"], UNFILLED], EDGE[theme], GAP[theme]],
+          "line-width": BOUNDARY_WIDTH,
+          "line-opacity": 0.9,
+        }}
         beforeId={beforeId}
       />
       <MapGeoJSON

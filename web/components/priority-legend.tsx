@@ -1,3 +1,4 @@
+import { UNFILLED } from "@/components/barangay-map"
 import type { BarangayPriority } from "@/lib/priority"
 
 /**
@@ -12,7 +13,7 @@ export const PRIORITY_BINS: [number, string, string][] = [
 ]
 
 /** No exposure (no hazard, no reports): unfilled, so only the boundary and basemap show. */
-export const NONE = "rgba(0, 0, 0, 0)"
+export const NONE = UNFILLED
 
 export function priorityColor(row: BarangayPriority | undefined) {
   if (!row || row.weight === 0) return NONE
