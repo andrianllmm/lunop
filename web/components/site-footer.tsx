@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { GitHubIcon, REPO_URL } from "@/components/github-link"
 import { Logo } from "@/components/logo"
 import { Container } from "@/components/masthead"
 
@@ -30,6 +31,16 @@ export function SiteFooter() {
             Leptospirosis Upsurge Nowcasting &amp; Outbreak Prevention. Decision support for the Iloilo City Health
             Office after floods.
           </p>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex w-fit items-center gap-2 rounded-md border bg-background px-3 py-2 font-medium hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <GitHubIcon className="size-4" />
+            Open source on GitHub
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
         <div className="flex flex-col gap-3">
           <h2 className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">Data sources</h2>

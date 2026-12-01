@@ -1,6 +1,7 @@
 import { ArrowRightIcon } from "lucide-react"
 import Link from "next/link"
 
+import { GitHubButton } from "@/components/github-link"
 import { Container, Masthead } from "@/components/masthead"
 import { ModeToggle } from "@/components/mode-toggle"
 import { Eyebrow } from "@/components/page-header"
@@ -70,7 +71,12 @@ export function StandaloneShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-svh flex-col">
       <Masthead
         strip="Decision support for the Iloilo City Health Office. Forecasts are planning estimates, not confirmed cases."
-        actions={<ModeToggle />}
+        actions={
+          <>
+            <GitHubButton />
+            <ModeToggle />
+          </>
+        }
       />
       <main className="flex flex-1 flex-col">{children}</main>
       <SiteFooter />

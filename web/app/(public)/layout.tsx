@@ -1,4 +1,5 @@
 import { LangProvider, LangToggle, PublicStrip } from "@/app/(public)/lang"
+import { GitHubButton } from "@/components/github-link"
 import { Masthead } from "@/components/masthead"
 import { ModeToggle } from "@/components/mode-toggle"
 import { SiteFooter } from "@/components/site-footer"
@@ -13,6 +14,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
           actions={
             <>
               <LangToggle />
+              <GitHubButton />
               <ModeToggle />
             </>
           }
