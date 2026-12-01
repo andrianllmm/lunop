@@ -1,46 +1,46 @@
 {
- "issued": "2026-10-24",
- "data_as_of": "2026-10-23",
+ "issued": "2026-12-02",
+ "data_as_of": "2026-12-01",
  "variant": "rain_only",
- "level": "Elevated",
- "ratio": 1.86,
- "rain_peak_date": "2026-10-14",
+ "level": "Normal",
+ "ratio": 0.81,
+ "rain_peak_date": "2026-12-04",
  "weeks": [
   {
-   "week_start": "2026-10-19",
-   "expected": 5.4,
+   "week_start": "2026-11-30",
+   "expected": 1.8,
    "lo": 0,
-   "hi": 14,
-   "baseline": 4.1,
-   "ratio": 1.34
+   "hi": 5,
+   "baseline": 2.9,
+   "ratio": 0.62
   },
   {
-   "week_start": "2026-10-26",
-   "expected": 6.6,
+   "week_start": "2026-12-07",
+   "expected": 1.8,
    "lo": 0,
-   "hi": 17,
-   "baseline": 3.8,
-   "ratio": 1.72
+   "hi": 5,
+   "baseline": 2.8,
+   "ratio": 0.64
   },
   {
-   "week_start": "2026-11-02",
-   "expected": 6.7,
+   "week_start": "2026-12-14",
+   "expected": 2.0,
    "lo": 0,
-   "hi": 17,
-   "baseline": 3.6,
-   "ratio": 1.86
+   "hi": 5,
+   "baseline": 2.6,
+   "ratio": 0.76
   },
   {
-   "week_start": "2026-11-09",
-   "expected": 5.7,
+   "week_start": "2026-12-21",
+   "expected": 2.0,
    "lo": 0,
-   "hi": 15,
-   "baseline": 3.4,
-   "ratio": 1.66
+   "hi": 5,
+   "baseline": 2.5,
+   "ratio": 0.81
   }
  ],
  "drivers": [
-  "Rain in the week of Oct 5 was 1.6\u00d7 normal (112 mm)",
-  "Rain in the week of Oct 12 was 2.3\u00d7 normal (125 mm)"
+  "Rain in the week of Oct 5 was 1.6× normal (112 mm)",
+  "Rain in the week of Oct 12 was 2.3× normal (125 mm)"
  ]
 }
