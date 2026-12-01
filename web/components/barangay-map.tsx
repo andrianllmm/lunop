@@ -1,6 +1,6 @@
 "use client"
 
-import type { StyleSpecification } from "maplibre-gl"
+import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl"
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 
 import { Map, MapControls, MapGeoJSON, MapMarker, MarkerContent, MarkerPopup, MarkerTooltip, useMap } from "@/components/ui/map"
@@ -30,8 +30,15 @@ export type MapPoint = {
   popup?: ReactNode
 }
 
-/** Red for outlines; MapLibre paint can't read CSS variables. */
-const OUTLINE = "#e5484d"
+/** Brand colors per theme; MapLibre paint can't read CSS variables (globals.css). */
+const NAVY = { light: "#0a47c2", dark: "#7aa5f5" }
+/** Boundaries in the basemap's ground color, so they read as gaps between barangays. */
+const GAP = { light: "#ffffff", dark: "#0b1524" }
+/** Lighter in dark mode, where full-strength color glares against the dark ground. */
+const FILL_OPACITY = { light: 0.85, dark: 0.7 }
+
+/** Thin when the whole city shows, firmer at street level. */
+const BOUNDARY_WIDTH: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 11, 0.6, 14, 1.6, 17, 2.5]
 
 const NO_FEATURES: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] }
 
@@ -93,11 +100,15 @@ function useLabelLayer() {
   return isLoaded ? map?.getStyle().layers.find((l) => l.type === "symbol")?.id : undefined
 }
 
-/** The flat building layer, so priority colors sit on the ground with 3D buildings above them. */
-function useGroundLayer() {
+/**
+ * The basemap's first water layer. Priority colors go just under it, so they tint the land
+ * like the park and residential areas do: coastline, rivers, roads, 3D buildings and labels
+ * all draw on top, and the colors stop cleanly at the shore.
+ */
+function useLandLayer() {
   const { map, isLoaded } = useMap()
   const label = useLabelLayer()
-  return isLoaded && map?.getLayer("building") ? "building" : label
+  return isLoaded ? (map?.getStyle().layers.find((l) => /^water(way|$)/.test(l.id))?.id ?? label) : undefined
 }
 
 function Polygons({
@@ -114,34 +125,51 @@ function Polygons({
   onSelect?: (psgc: string) => void
 }) {
   const beforeId = useLabelLayer()
-  const groundId = useGroundLayer()
+  const landId = useLandLayer()
   const { resolvedTheme } = useMap()
+  const theme = resolvedTheme === "dark" ? "dark" : "light"
   return (
     <>
       <MapGeoJSON
         id="barangays"
         data={filled}
         promoteId="psgc"
-        fillPaint={{ "fill-color": ["get", "color"], "fill-opacity": 0.75 }}
-        fillHoverPaint={{ "fill-opacity": 0.95 }}
-        linePaint={{ "line-color": resolvedTheme === "dark" ? "#000000" : "#ffffff", "line-width": 0.5, "line-opacity": 0.6 }}
+        fillPaint={{ "fill-color": ["get", "color"], "fill-opacity": FILL_OPACITY[theme] }}
+        fillHoverPaint={{ "fill-opacity": 1 }}
+        linePaint={false}
         interactive={!!(onHover || onSelect)}
         onHover={(e) => onHover?.(e ? String(e.feature.properties?.psgc) : null)}
         onClick={(e) => (onSelect ?? onHover)?.(String(e.feature.properties?.psgc))}
-        beforeId={groundId}
+        beforeId={landId}
+      />
+      <MapGeoJSON
+        id="boundaries"
+        data={filled}
+        fillPaint={false}
+        linePaint={{ "line-color": GAP[theme], "line-width": BOUNDARY_WIDTH, "line-opacity": 0.9 }}
+        beforeId={beforeId}
       />
       <MapGeoJSON
         id="outlined"
         data={outlines}
         fillPaint={false}
-        linePaint={{ "line-color": OUTLINE, "line-width": 2.5 }}
+        // Dashed, so a countdown never reads as the selected barangay.
+        linePaint={{ "line-color": NAVY[theme], "line-width": 2.5, "line-dasharray": [2, 1.5] }}
+        beforeId={beforeId}
+      />
+      {/* A halo in the ground color under the navy line keeps it clear on every fill. */}
+      <MapGeoJSON
+        id="selected-halo"
+        data={selected}
+        fillPaint={false}
+        linePaint={{ "line-color": GAP[theme], "line-width": 6 }}
         beforeId={beforeId}
       />
       <MapGeoJSON
         id="selected"
         data={selected}
         fillPaint={false}
-        linePaint={{ "line-color": resolvedTheme === "dark" ? "#ffffff" : "#000000", "line-width": 3 }}
+        linePaint={{ "line-color": NAVY[theme], "line-width": 3 }}
         beforeId={beforeId}
       />
     </>
@@ -158,7 +186,7 @@ function Lines({ data }: { data: GeoJSON.FeatureCollection }) {
       data={data}
       fillPaint={false}
       linePaint={{
-        "line-color": resolvedTheme === "dark" ? "#9ecae1" : "#08306b",
+        "line-color": resolvedTheme === "dark" ? NAVY.dark : "#08286e",
         "line-width": ["match", ["get", "kind"], "river", 2.5, 1.25],
         "line-opacity": 0.9,
       }}
