@@ -1,6 +1,6 @@
 import { SerwistProvider } from "@serwist/turbopack/react"
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
+import { Figtree, Inter, JetBrains_Mono } from "next/font/google"
 
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
@@ -10,6 +10,11 @@ import "./globals.css"
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+})
+
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
 })
 
@@ -27,13 +32,18 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "LUNOP", statusBarStyle: "default" },
 }
 
-export const viewport: Viewport = { themeColor: "#3b82f6" }
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#08286e" },
+    { media: "(prefers-color-scheme: dark)", color: "#061a45" },
+  ],
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${inter.variable} ${figtree.variable} ${jetbrainsMono.variable} antialiased`}
       suppressHydrationWarning
     >
       <body>
