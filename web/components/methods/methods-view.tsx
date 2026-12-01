@@ -47,7 +47,7 @@ function Stat({ value, label, note }: { value: string; label: string; note?: str
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="sr-only">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+      <dd className="font-heading text-3xl font-bold tabular-nums">{value}</dd>
       <dd className="text-sm text-muted-foreground" aria-hidden>
         {label}
       </dd>
