@@ -133,7 +133,7 @@ export function ReportForm() {
             <FieldGroup>
               <FieldSet>
                 <FieldLegend variant="label">{t.location}</FieldLegend>
-                <Button type="button" variant="outline" onClick={locateMe} disabled={!barangays || gps.status === "locating"}>
+                <Button type="button" variant="outline" size="lg" onClick={locateMe} disabled={!barangays || gps.status === "locating"}>
                   {gps.status === "locating" ? <Spinner /> : <LocateFixedIcon />}
                   {gps.status === "locating" ? t.locating : t.useGps}
                 </Button>
@@ -196,7 +196,7 @@ export function ReportForm() {
                 <input id="website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
               </div>
 
-              <Button type="submit" disabled={sending}>
+              <Button type="submit" size="lg" disabled={sending}>
                 {sending && <Spinner />}
                 {sending ? t.sending : t.submit}
               </Button>
