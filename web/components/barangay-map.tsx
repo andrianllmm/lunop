@@ -274,7 +274,7 @@ export function BarangayMap({
             )}
           </MapMarker>
         ))}
-        <MapControls showZoom />
+        <MapControls showZoom showCompass showLocate showFullscreen />
       </Map>
     </div>
   )
