@@ -18,7 +18,7 @@ import { DEPTHS, type FloodReport, type Forecast } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 /** Barangays stay see-through so the pins stand out. */
-const PLAIN = "rgba(148, 163, 184, 0.3)"
+const PLAIN = "rgba(0, 0, 0, 0)"
 const plain = () => PLAIN
 
 const WINDOWS = [
@@ -224,7 +224,7 @@ function Legend() {
         Repeat flood spot
       </span>
       <span className="flex items-center gap-1">
-        <span className="size-3 rounded-sm border-2 border-destructive" />
+        <span className="size-3 rounded-sm border-2 border-dashed border-primary" />
         Countdown running
       </span>
     </div>

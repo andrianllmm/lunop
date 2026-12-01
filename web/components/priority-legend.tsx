@@ -1,15 +1,18 @@
 import type { BarangayPriority } from "@/lib/priority"
 
-/** Color-blind-safe sequential oranges (ColorBrewer), by priority percentile. */
+/**
+ * Priority by percentile, on the same gold-to-red scale as the risk level tags.
+ * Each step is clearly darker than the last, so it still reads without hue.
+ */
 export const PRIORITY_BINS: [number, string, string][] = [
-  [90, "#a63603", "Highest"],
-  [75, "#e6550d", "High"],
-  [50, "#fd8d3c", "Medium"],
-  [0, "#fdbe85", "Low"],
+  [90, "#c41230", "Highest"],
+  [75, "#e4692a", "High"],
+  [50, "#f2ae45", "Medium"],
+  [0, "#fbe19a", "Low"],
 ]
 
-/** No exposure (no hazard, no reports) stays see-through so the basemap shows. */
-export const NONE = "rgba(148, 163, 184, 0.3)"
+/** No exposure (no hazard, no reports): unfilled, so only the boundary and basemap show. */
+export const NONE = "rgba(0, 0, 0, 0)"
 
 export function priorityColor(row: BarangayPriority | undefined) {
   if (!row || row.weight === 0) return NONE
@@ -26,12 +29,12 @@ export function PriorityLegend({ countdowns }: { countdowns: boolean }) {
         </span>
       ))}
       <span className="flex items-center gap-1">
-        <span className="size-3 rounded-sm" style={{ background: NONE }} />
+        <span className="size-3 rounded-sm border border-border-strong" />
         Not flood-prone
       </span>
       {countdowns && (
         <span className="flex items-center gap-1">
-          <span className="size-3 rounded-sm border-2 border-destructive" />
+          <span className="size-3 rounded-sm border-2 border-dashed border-primary" />
           Countdown running
         </span>
       )}

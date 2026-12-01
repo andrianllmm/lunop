@@ -35,7 +35,7 @@ const RAIN_BINS: [number, string][] = [
 ]
 
 /** Dry barangays stay see-through so the basemap shows. */
-const DRY = "rgba(148, 163, 184, 0.3)"
+const DRY = "rgba(0, 0, 0, 0)"
 
 function rainColor(mm: number | undefined) {
   if (mm === undefined) return DRY
@@ -248,7 +248,7 @@ export function ReplayView() {
                 Flood report, last {config.priority.report_window_days} days ({recent.length})
               </span>
               <span className="flex items-center gap-1">
-                <span className="size-3 rounded-sm border-2 border-destructive" />
+                <span className="size-3 rounded-sm border-2 border-dashed border-primary" />
                 Countdown running
               </span>
               <Badge variant="outline">Reports are simulated</Badge>
