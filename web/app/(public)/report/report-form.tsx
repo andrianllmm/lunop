@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { useLang } from "@/app/(public)/lang"
 import { copy } from "@/app/(public)/report/copy"
 import { DepthSlider } from "@/app/(public)/report/depth-slider"
-import { PageHeader } from "@/components/page-header"
+import { Eyebrow } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -117,7 +117,11 @@ export function ReportForm() {
 
   return (
     <>
-      <PageHeader title={t.title} description={t.desc} />
+      <div className="flex flex-col gap-2">
+        <Eyebrow>{t.eyebrow}</Eyebrow>
+        <h1 className="text-3xl font-bold md:text-4xl">{t.title}</h1>
+        <p className="text-base text-muted-foreground">{t.desc}</p>
+      </div>
 
       <Card>
         <CardHeader>
