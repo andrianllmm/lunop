@@ -36,7 +36,7 @@ export function Masthead({
           <Logo className="size-10 md:size-11" />
           <span className="flex flex-col leading-none">
             <span className="font-heading text-xl font-bold tracking-[0.12em] md:text-2xl">LUNOP</span>
-            <span className="mt-1 text-xs text-muted-foreground md:hidden">Leptospirosis early warning</span>
+            <span className="mt-1 hidden text-xs text-muted-foreground min-[440px]:block md:hidden">Leptospirosis early warning</span>
           </span>
         </Link>
         <p className="hidden max-w-64 border-l border-border pl-4 font-mono text-[10px] leading-snug tracking-[0.14em] text-muted-foreground uppercase md:block">
