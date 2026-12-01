@@ -13,12 +13,23 @@ export type NavItem = {
   icon: LucideIcon
 }
 
-export const navItems: NavItem[] = [
-  { title: "Overview", href: "/dashboard", icon: LayoutDashboardIcon },
-  { title: "Replay", href: "/replay", icon: HistoryIcon },
-  { title: "Priority areas", href: "/priority", icon: MapPinnedIcon },
-  { title: "Flood reports", href: "/reports", icon: DropletsIcon },
-  { title: "Methods", href: "/methods", icon: FlaskConicalIcon },
+/** Officer pages: what to do now, then the evidence behind it. */
+export const navGroups: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Operations",
+    items: [
+      { title: "Overview", href: "/dashboard", icon: LayoutDashboardIcon },
+      { title: "Priority areas", href: "/priority", icon: MapPinnedIcon },
+      { title: "Flood reports", href: "/reports", icon: DropletsIcon },
+    ],
+  },
+  {
+    label: "Evidence",
+    items: [
+      { title: "Replay", href: "/replay", icon: HistoryIcon },
+      { title: "Methods", href: "/methods", icon: FlaskConicalIcon },
+    ],
+  },
 ]
 
 export function isActive(pathname: string, href: string) {

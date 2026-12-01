@@ -3,6 +3,7 @@
 import { HospitalIcon, HousePlusIcon, PlusIcon, SearchIcon, type LucideIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
+import { LoadError } from "@/components/load-error"
 import { BarangayMap, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
 import { NONE, PriorityLegend, priorityColor } from "@/components/priority-legend"
 import { Badge } from "@/components/ui/badge"
@@ -23,7 +24,7 @@ import { engineState, type EngineState } from "@/lib/state"
 import { FACILITY_KINDS, type Barangay, type FacilityCollection, type FacilityKind, type Forecast } from "@/lib/types"
 
 /** Flood-map barangays on the spots map: ColorBrewer blue, as water. */
-const SEED = "#3182bd"
+const SEED = "#0a47c2"
 
 /** Facility pins: cool colors that stand apart from the orange priority fill, plus an icon per kind. */
 const FACILITY: Record<FacilityKind, { name: string; legend: string; icon: LucideIcon; className: string }> = {
@@ -95,7 +96,7 @@ export function PriorityView() {
     setTab("ranking")
   }, [])
 
-  if (error) return <p className="text-sm text-destructive">Could not load data ({error}).</p>
+  if (error) return <LoadError what="the priority data" detail={error} />
   if (!forecast || !geo || !state || !replays || !facilities || !waterways)
     return <Skeleton className="h-[40rem] w-full" />
 
@@ -374,7 +375,7 @@ function Spots({
           <BarangayMap features={geo.features} fill={fill} points={points} lines={waterways} className="h-[28rem]" />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
-              <span className="h-0.5 w-4 bg-[#08306b] dark:bg-[#9ecae1]" />
+              <span className="h-0.5 w-4 bg-[#08286e] dark:bg-[#7aa5f5]" />
               River, creek, canal or drain (OSM)
             </span>
             <span className="flex items-center gap-1">

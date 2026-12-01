@@ -4,7 +4,8 @@ import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from "lucide-r
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Bar, BarChart, Cell, ReferenceLine, XAxis } from "recharts"
 
-import { BarangayMap, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
+import { LoadError } from "@/components/load-error"
+import { BarangayMap, UNFILLED, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
 import { DecisionCard } from "@/components/decision-card"
 import { ForecastChart } from "@/components/forecast-chart"
 import { Badge } from "@/components/ui/badge"
@@ -35,7 +36,7 @@ const RAIN_BINS: [number, string][] = [
 ]
 
 /** Dry barangays stay see-through so the basemap shows. */
-const DRY = "rgba(148, 163, 184, 0.3)"
+const DRY = UNFILLED
 
 function rainColor(mm: number | undefined) {
   if (mm === undefined) return DRY
@@ -107,7 +108,7 @@ export function ReplayView() {
   const fill = useCallback((b: Barangay) => rainColor(day?.rain.get(b.psgc)), [day])
   const outlined = useMemo(() => new Set(day?.countdowns.keys()), [day])
 
-  if (error) return <p className="text-sm text-destructive">Could not load replay data ({error}).</p>
+  if (error) return <LoadError what="the past flood events" detail={error} />
   if (!events || !geo || !day || !bundle) return <Skeleton className="h-[40rem] w-full" />
 
   const event = events.find((e) => e.event_id === eventId)!
@@ -248,7 +249,7 @@ export function ReplayView() {
                 Flood report, last {config.priority.report_window_days} days ({recent.length})
               </span>
               <span className="flex items-center gap-1">
-                <span className="size-3 rounded-sm border-2 border-destructive" />
+                <span className="size-3 rounded-sm border-2 border-dashed border-primary" />
                 Countdown running
               </span>
               <Badge variant="outline">Reports are simulated</Badge>

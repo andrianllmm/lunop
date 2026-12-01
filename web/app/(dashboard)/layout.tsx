@@ -1,19 +1,24 @@
-import { AppSidebar } from "@/components/app-sidebar"
-import { OfflineBanner } from "@/components/offline-banner"
-import { SiteHeader } from "@/components/site-header"
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { GitHubButton } from "@/components/github-link"
+import { Masthead } from "@/components/masthead"
+import { ModeToggle } from "@/components/mode-toggle"
+import { PrimaryNav } from "@/components/primary-nav"
+import { SiteFooter } from "@/components/site-footer"
 
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset>
-        <SiteHeader />
-        <main className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-          <OfflineBanner />
-          {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <div className="flex min-h-svh flex-col">
+      <Masthead
+        strip="Decision support for the Iloilo City Health Office. Forecasts are planning estimates, not confirmed cases."
+        actions={
+          <>
+            <GitHubButton />
+            <ModeToggle />
+          </>
+        }
+        nav={<PrimaryNav />}
+      />
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">{children}</main>
+      <SiteFooter />
+    </div>
   )
 }

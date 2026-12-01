@@ -215,7 +215,7 @@ type MapProps = {
     dark?: MapStyleOption;
   };
   /**
-   * Use a transparent, tile-less basemap instead of the default Carto street
+   * Use a transparent, tile-less basemap instead of the default OpenFreeMap
    * basemap — a blank canvas. Used alone it renders nothing; add your own
    * layers on top (`<MapGeoJSON>`, `<MapArc>`, markers, etc.). Ideal for data
    * visualizations (choropleths, arcs, dot maps).
@@ -296,7 +296,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
   const mapStyles = useMemo(() => {
     // Explicit styles win. Otherwise `blank` opts into the transparent
-    // tile-less basemap; with neither, fall back to the Carto defaults.
+    // tile-less basemap; with neither, fall back to the OpenFreeMap defaults.
     if (stableStyles) {
       return {
         dark: stableStyles.dark ?? defaultStyles.dark,
@@ -862,6 +862,10 @@ type MapControlsProps = {
   className?: string;
   /** Callback with user coordinates when located */
   onLocate?: (coords: { longitude: number; latitude: number }) => void;
+  /** Only fly to a location inside these bounds; outside, call `onLocateOutside` instead. */
+  locateBounds?: [[west: number, south: number], [east: number, north: number]];
+  /** Callback when the user's location falls outside `locateBounds` */
+  onLocateOutside?: (coords: { longitude: number; latitude: number }) => void;
 };
 
 const positionClasses = {
@@ -917,6 +921,8 @@ function MapControls({
   showFullscreen = false,
   className,
   onLocate,
+  locateBounds,
+  onLocateOutside,
 }: MapControlsProps) {
   const { map } = useMap();
   const [waitingForLocation, setWaitingForLocation] = useState(false);
@@ -942,6 +948,19 @@ function MapControls({
           longitude: pos.coords.longitude,
           latitude: pos.coords.latitude,
         };
+        if (locateBounds) {
+          const [[west, south], [east, north]] = locateBounds;
+          const inside =
+            coords.longitude >= west &&
+            coords.longitude <= east &&
+            coords.latitude >= south &&
+            coords.latitude <= north;
+          if (!inside) {
+            onLocateOutside?.(coords);
+            setWaitingForLocation(false);
+            return;
+          }
+        }
         map?.flyTo({
           center: [coords.longitude, coords.latitude],
           zoom: 14,
@@ -958,7 +977,7 @@ function MapControls({
       // prompt would leave the button disabled forever.
       { timeout: 10000 },
     );
-  }, [map, onLocate]);
+  }, [map, onLocate, locateBounds, onLocateOutside]);
 
   const handleFullscreen = useCallback(() => {
     const container = map?.getContainer();

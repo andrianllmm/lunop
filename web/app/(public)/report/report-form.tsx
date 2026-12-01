@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { useLang } from "@/app/(public)/lang"
 import { copy } from "@/app/(public)/report/copy"
 import { DepthSlider } from "@/app/(public)/report/depth-slider"
-import { PageHeader } from "@/components/page-header"
+import { Eyebrow } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -117,7 +117,11 @@ export function ReportForm() {
 
   return (
     <>
-      <PageHeader title={t.title} description={t.desc} />
+      <div className="flex flex-col gap-2">
+        <Eyebrow>{t.eyebrow}</Eyebrow>
+        <h1 className="text-3xl font-bold md:text-4xl">{t.title}</h1>
+        <p className="text-base text-muted-foreground">{t.desc}</p>
+      </div>
 
       <Card>
         <CardHeader>
@@ -129,7 +133,7 @@ export function ReportForm() {
             <FieldGroup>
               <FieldSet>
                 <FieldLegend variant="label">{t.location}</FieldLegend>
-                <Button type="button" variant="outline" onClick={locateMe} disabled={!barangays || gps.status === "locating"}>
+                <Button type="button" variant="outline" size="lg" onClick={locateMe} disabled={!barangays || gps.status === "locating"}>
                   {gps.status === "locating" ? <Spinner /> : <LocateFixedIcon />}
                   {gps.status === "locating" ? t.locating : t.useGps}
                 </Button>
@@ -192,7 +196,7 @@ export function ReportForm() {
                 <input id="website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
               </div>
 
-              <Button type="submit" disabled={sending}>
+              <Button type="submit" size="lg" disabled={sending}>
                 {sending && <Spinner />}
                 {sending ? t.sending : t.submit}
               </Button>

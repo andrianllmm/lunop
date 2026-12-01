@@ -1,9 +1,17 @@
 // Keep in sync with app/icon.svg
+/** A water drop cut by a flood waterline. */
 export function Logo(props: React.ComponentProps<"svg">) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden {...props}>
-      <rect width="32" height="32" rx="6" fill="var(--primary)" />
-      <path d="M16 6c-4 5-7 8.6-7 12a7 7 0 0 0 14 0c0-3.4-3-7-7-12z" fill="var(--primary-foreground)" />
+      <rect width="32" height="32" rx="3" fill="#08286e" />
+      <path d="M16 5c-4.4 5.3-7.5 9.1-7.5 12.9a7.5 7.5 0 0 0 15 0C23.5 14.1 20.4 10.3 16 5z" fill="#fff" />
+      <path
+        d="M7 19.2c1.5 0 2.3-1.3 3.8-1.3s2.3 1.3 3.8 1.3 2.3-1.3 3.8-1.3 2.3 1.3 3.8 1.3 2.3-1.3 3.8-1.3"
+        fill="none"
+        stroke="#08286e"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }

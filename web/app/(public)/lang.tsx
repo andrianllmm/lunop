@@ -36,3 +36,11 @@ export function LangToggle() {
     </ToggleGroup>
   )
 }
+
+/** The masthead notice, in the picked language. The Filipino is a draft. */
+export function PublicStrip() {
+  const { lang } = useLang()
+  return lang === "fil"
+    ? "Pilot na maagang babala sa leptospirosis pagkatapos ng baha sa Iloilo City."
+    : "A pilot early warning system for leptospirosis after floods in Iloilo City."
+}

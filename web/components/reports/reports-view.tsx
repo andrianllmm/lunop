@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react"
 
-import { BarangayMap, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
+import { LoadError } from "@/components/load-error"
+import { BarangayMap, UNFILLED, type BarangayCollection, type MapPoint } from "@/components/barangay-map"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -18,7 +19,7 @@ import { DEPTHS, type FloodReport, type Forecast } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 /** Barangays stay see-through so the pins stand out. */
-const PLAIN = "rgba(148, 163, 184, 0.3)"
+const PLAIN = UNFILLED
 const plain = () => PLAIN
 
 const WINDOWS = [
@@ -70,7 +71,7 @@ export function ReportsView() {
   const outlined = useMemo(() => new Set(state?.countdowns.keys()), [state])
   const shown = useMemo(() => (reports && now ? within(reports, now, days) : []), [reports, now, days])
 
-  if (error) return <p className="text-sm text-destructive">Could not load data ({error}).</p>
+  if (error) return <LoadError what="the map data" detail={error} />
   if (!geo || !state) return <Skeleton className="h-[40rem] w-full" />
 
   const points: MapPoint[] = shown.flatMap((r) =>
@@ -96,7 +97,9 @@ export function ReportsView() {
           <div className="space-y-1.5">
             <CardTitle>Map</CardTitle>
             <CardDescription>
-              {shown.length} report{shown.length === 1 ? "" : "s"} in the last {WINDOWS.find((w) => w.days === days)?.label}.
+              {reports === null && reportsError
+                ? "Reports unavailable."
+                : `${shown.length} report${shown.length === 1 ? "" : "s"} in the last ${WINDOWS.find((w) => w.days === days)?.label}.`}{" "}
               Updates every minute.
             </CardDescription>
           </div>
@@ -128,7 +131,7 @@ export function ReportsView() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {reports === null && reportsError ? (
-            <p className="text-sm text-muted-foreground">Could not load reports ({reportsError}).</p>
+            <LoadError what="flood reports" detail={reportsError} retrying="Trying again every minute." />
           ) : shown.length === 0 ? (
             <p className="text-sm text-muted-foreground">No flood reports in this period.</p>
           ) : (
@@ -224,7 +227,7 @@ function Legend() {
         Repeat flood spot
       </span>
       <span className="flex items-center gap-1">
-        <span className="size-3 rounded-sm border-2 border-destructive" />
+        <span className="size-3 rounded-sm border-2 border-dashed border-primary" />
         Countdown running
       </span>
     </div>

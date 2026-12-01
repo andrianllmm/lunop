@@ -10,18 +10,19 @@ import {
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { fmtDate, fmtInstant, fmtRange } from "@/lib/format"
 import type { Recommendation, RecommendationId } from "@/lib/recommend"
 import type { EngineState } from "@/lib/state"
 import { HOUR_MS } from "@/lib/time"
 import type { Level } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
-const LEVEL_VARIANT: Record<Level, "outline" | "secondary" | "default" | "destructive"> = {
-  Normal: "outline",
-  Elevated: "secondary",
-  High: "default",
-  Severe: "destructive",
+const LEVEL_VARIANT: Record<Level, "normal" | "elevated" | "high" | "severe"> = {
+  Normal: "normal",
+  Elevated: "elevated",
+  High: "high",
+  Severe: "severe",
 }
 
 const ICON: Record<RecommendationId, LucideIcon> = {
@@ -36,14 +37,26 @@ const ICON: Record<RecommendationId, LucideIcon> = {
 /** Deadlines closer than this are shown as urgent. */
 const URGENT_H = 24
 
-export function LevelBadge({ level }: { level: Level }) {
-  return <Badge variant={LEVEL_VARIANT[level]}>{level}</Badge>
+/** The risk level as a square tag, colored on one scale everywhere. */
+export function LevelBadge({ level, size = "sm" }: { level: Level; size?: "sm" | "lg" }) {
+  return (
+    <Badge
+      variant={LEVEL_VARIANT[level]}
+      className={cn(
+        "rounded-sm font-mono tracking-[0.12em] uppercase",
+        size === "lg" ? "h-7 gap-2 px-2.5 text-xs" : "h-5 px-1.5 text-[10px]",
+      )}
+    >
+      {size === "lg" && <span aria-hidden className="size-2 bg-current" />}
+      {size === "lg" ? `${level} risk` : level}
+    </Badge>
+  )
 }
 
 /** "18 h left" or "3 d left". */
 function timeLeft(deadline: string, now: Date) {
   const h = Math.max(0, Math.round((Date.parse(deadline) - now.getTime()) / HOUR_MS))
-  return { h, label: h < 48 ? `${h} h left` : `${Math.round(h / 24)} d left` }
+  return { h, label: h === 0 ? "Due now" : h < 48 ? `${h} h left` : `${Math.round(h / 24)} d left` }
 }
 
 /** One line of who and how much, e.g. "12 barangays · 1,200–2,400 doses". */
@@ -56,14 +69,15 @@ function summary(r: Recommendation, countdowns: number) {
   return parts.join(" · ")
 }
 
-function Action({ r, state }: { r: Recommendation; state: EngineState }) {
+function Action({ r, n, state }: { r: Recommendation; n: number; state: EngineState }) {
   const Icon = ICON[r.id]
   const left = r.deadline ? timeLeft(r.deadline, state.now) : null
 
   return (
-    <details className="group rounded-md border">
-      <summary className="flex cursor-pointer list-none items-start gap-3 p-3 [&::-webkit-details-marker]:hidden">
-        <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+    <details className="group border-b last:border-b-0">
+      <summary className="flex cursor-pointer list-none items-start gap-3 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <span className="mt-0.5 w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">{String(n).padStart(2, "0")}</span>
+        <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="font-medium">{r.action}</span>
           <span className="text-muted-foreground tabular-nums">{summary(r, state.countdowns.size)}</span>
@@ -76,7 +90,7 @@ function Action({ r, state }: { r: Recommendation; state: EngineState }) {
         <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
       </summary>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t p-3 text-muted-foreground">
+      <dl className="mb-3 ml-8 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-l-2 border-primary/30 bg-muted/60 p-3 text-muted-foreground">
         {r.target.length > 0 && (
           <>
             <dt>Where</dt>
@@ -137,19 +151,24 @@ export function DecisionCard({
     <Card className={className}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          Actions <LevelBadge level={bulletin.level} />
+          What to do <LevelBadge level={bulletin.level} />
         </CardTitle>
+        <CardDescription>Open an action for where, how much and why.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2 text-sm">
+      <CardContent className="flex flex-col text-sm">
         {offline && <p className="text-muted-foreground">Offline. Based on saved data and reports.</p>}
         {recommendations.length === 0 ? (
           <p className="text-muted-foreground">No action needed today.</p>
         ) : (
-          recommendations.map((r) => <Action key={r.id} r={r} state={state} />)
+          <div className="border-t">
+            {recommendations.map((r, i) => (
+              <Action key={r.id} r={r} n={i + 1} state={state} />
+            ))}
+          </div>
         )}
 
-        <details className="group mt-2 text-muted-foreground">
-          <summary className="flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
+        <details className="group mt-4 text-muted-foreground">
+          <summary className="flex cursor-pointer list-none items-center gap-1 font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
             <ChevronRightIcon className="size-4 transition-transform group-open:rotate-90" />
             Why {bulletin.level}?
           </summary>

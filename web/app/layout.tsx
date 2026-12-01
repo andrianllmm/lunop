@@ -1,6 +1,6 @@
 import { SerwistProvider } from "@serwist/turbopack/react"
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
+import { Figtree, Inter, JetBrains_Mono } from "next/font/google"
 
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
@@ -10,6 +10,11 @@ import "./globals.css"
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+})
+
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
 })
 
@@ -23,20 +28,37 @@ export const metadata: Metadata = {
     default: "LUNOP",
     template: "%s · LUNOP",
   },
-  description: "Leptospirosis Upsurge Nowcasting & Outbreak Prevention",
+  description:
+    "Leptospirosis early warning for Iloilo City: forecasts post-flood case surges, ranks barangays by exposure, and turns both into a timed response plan for the City Health Office.",
+  metadataBase: new URL("https://lunop.vercel.app"),
+  applicationName: "LUNOP",
+  openGraph: { siteName: "LUNOP", type: "website", locale: "en_PH" },
+  twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "LUNOP", statusBarStyle: "default" },
 }
 
-export const viewport: Viewport = { themeColor: "#3b82f6" }
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#08286e" },
+    { media: "(prefers-color-scheme: dark)", color: "#061a45" },
+  ],
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${inter.variable} ${figtree.variable} ${jetbrainsMono.variable} antialiased`}
       suppressHydrationWarning
     >
       <body>
+        {/* First stop for keyboard users: jump past the masthead and nav. */}
+        <a
+          href="#main"
+          className="sr-only z-50 bg-strip font-semibold text-strip-foreground focus:not-sr-only focus:fixed focus:px-4 focus:py-3 focus:shadow-lg focus:top-2 focus:left-2 focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+        >
+          Skip to main content
+        </a>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

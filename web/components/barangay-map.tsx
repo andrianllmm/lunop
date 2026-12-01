@@ -1,8 +1,11 @@
 "use client"
 
-import { useMemo, useState, type ReactNode } from "react"
+import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { toast } from "sonner"
 
 import { Map, MapControls, MapGeoJSON, MapMarker, MarkerContent, MarkerPopup, MarkerTooltip, useMap } from "@/components/ui/map"
+import { paintStyle } from "@/lib/map-palette"
 import type { Barangay } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -28,8 +31,20 @@ export type MapPoint = {
   popup?: ReactNode
 }
 
-/** Red for outlines; MapLibre paint can't read CSS variables. */
-const OUTLINE = "#e5484d"
+/** Brand colors per theme; MapLibre paint can't read CSS variables (globals.css). */
+const NAVY = { light: "#0a47c2", dark: "#7aa5f5" }
+/** Boundaries in the basemap's ground color, so they read as gaps between barangays. */
+const GAP = { light: "#ffffff", dark: "#0b1524" }
+/** Boundaries of unfilled barangays, which would vanish in the ground color. */
+const EDGE = { light: "#8a9bb3", dark: "#3a4f6e" }
+
+/** Fill for a barangay with nothing to show: no color, only its boundary. */
+export const UNFILLED = "rgba(0, 0, 0, 0)"
+/** Lighter in dark mode, where full-strength color glares against the dark ground. */
+const FILL_OPACITY = { light: 0.85, dark: 0.7 }
+
+/** Thin when the whole city shows, firmer at street level. */
+const BOUNDARY_WIDTH: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 11, 0.6, 14, 1.6, 17, 2.5]
 
 const NO_FEATURES: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] }
 
@@ -48,10 +63,78 @@ function bounds(features: BarangayFeature[]): [[number, number], [number, number
   ]
 }
 
-/** First label layer of the basemap, so polygons draw under place names. */
+/**
+ * How far past the city the map can pan, as a share of the city's width and height on
+ * each side. Just enough for the whole city to fit on a wide map (up to about 16:9);
+ * not enough to wander off to other towns.
+ */
+const PAN_MARGIN = { x: 0.45, y: 0.2 }
+
+/** `b` grown by `margin` of its width and height on every side. */
+function pad(
+  [[minX, minY], [maxX, maxY]]: [[number, number], [number, number]],
+  margin: { x: number; y: number },
+): [[number, number], [number, number]] {
+  const dx = (maxX - minX) * margin.x
+  const dy = (maxY - minY) * margin.y
+  return [
+    [minX - dx, minY - dy],
+    [maxX + dx, maxY + dy],
+  ]
+}
+
+/* OpenFreeMap's Liberty: detailed roads, labels and 3D buildings. */
+const LIBERTY = "https://tiles.openfreemap.org/styles/liberty"
+
+/** Tilt that shows Liberty's 3D buildings when zoomed in, while the city still reads as a map. */
+const PITCH = 40
+
+let liberty: Promise<StyleSpecification> | undefined
+
+/** Liberty's style JSON, fetched once per page load and shared by every map. */
+function loadLiberty() {
+  liberty ??= fetch(LIBERTY).then((r) => {
+    if (!r.ok) throw new Error(`Liberty style: ${r.status}`)
+    return r.json() as Promise<StyleSpecification>
+  })
+  liberty.catch(() => (liberty = undefined))
+  return liberty
+}
+
+/**
+ * Liberty recolored for both themes before MapLibre draws it, so the stock colors never flash.
+ * Undefined while loading; null if it failed, so the map falls back to a blank base.
+ */
+function useBasemapStyles() {
+  const [styles, setStyles] = useState<{ light: StyleSpecification; dark: StyleSpecification } | null>()
+  useEffect(() => {
+    let live = true
+    loadLiberty().then(
+      (style) => live && setStyles({ light: paintStyle(style, "light"), dark: paintStyle(style, "dark") }),
+      () => live && setStyles(null),
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+  return styles
+}
+
+/** First label layer of the basemap, so overlays draw under place names. */
 function useLabelLayer() {
   const { map, isLoaded } = useMap()
   return isLoaded ? map?.getStyle().layers.find((l) => l.type === "symbol")?.id : undefined
+}
+
+/**
+ * The basemap's first water layer. Priority colors go just under it, so they tint the land
+ * like the park and residential areas do: coastline, rivers, roads, 3D buildings and labels
+ * all draw on top, and the colors stop cleanly at the shore.
+ */
+function useLandLayer() {
+  const { map, isLoaded } = useMap()
+  const label = useLabelLayer()
+  return isLoaded ? (map?.getStyle().layers.find((l) => /^water(way|$)/.test(l.id))?.id ?? label) : undefined
 }
 
 function Polygons({
@@ -68,33 +151,55 @@ function Polygons({
   onSelect?: (psgc: string) => void
 }) {
   const beforeId = useLabelLayer()
+  const landId = useLandLayer()
   const { resolvedTheme } = useMap()
+  const theme = resolvedTheme === "dark" ? "dark" : "light"
   return (
     <>
       <MapGeoJSON
         id="barangays"
         data={filled}
         promoteId="psgc"
-        fillPaint={{ "fill-color": ["get", "color"], "fill-opacity": 0.75 }}
-        fillHoverPaint={{ "fill-opacity": 0.95 }}
-        linePaint={{ "line-color": resolvedTheme === "dark" ? "#000000" : "#ffffff", "line-width": 0.5, "line-opacity": 0.6 }}
+        fillPaint={{ "fill-color": ["get", "color"], "fill-opacity": FILL_OPACITY[theme] }}
+        fillHoverPaint={{ "fill-opacity": 1 }}
+        linePaint={false}
         interactive={!!(onHover || onSelect)}
         onHover={(e) => onHover?.(e ? String(e.feature.properties?.psgc) : null)}
         onClick={(e) => (onSelect ?? onHover)?.(String(e.feature.properties?.psgc))}
+        beforeId={landId}
+      />
+      <MapGeoJSON
+        id="boundaries"
+        data={filled}
+        fillPaint={false}
+        linePaint={{
+          "line-color": ["case", ["==", ["get", "color"], UNFILLED], EDGE[theme], GAP[theme]],
+          "line-width": BOUNDARY_WIDTH,
+          "line-opacity": 0.9,
+        }}
         beforeId={beforeId}
       />
       <MapGeoJSON
         id="outlined"
         data={outlines}
         fillPaint={false}
-        linePaint={{ "line-color": OUTLINE, "line-width": 2.5 }}
+        // Dashed, so a countdown never reads as the selected barangay.
+        linePaint={{ "line-color": NAVY[theme], "line-width": 2.5, "line-dasharray": [2, 1.5] }}
+        beforeId={beforeId}
+      />
+      {/* A halo in the ground color under the navy line keeps it clear on every fill. */}
+      <MapGeoJSON
+        id="selected-halo"
+        data={selected}
+        fillPaint={false}
+        linePaint={{ "line-color": GAP[theme], "line-width": 6 }}
         beforeId={beforeId}
       />
       <MapGeoJSON
         id="selected"
         data={selected}
         fillPaint={false}
-        linePaint={{ "line-color": resolvedTheme === "dark" ? "#ffffff" : "#000000", "line-width": 3 }}
+        linePaint={{ "line-color": NAVY[theme], "line-width": 3 }}
         beforeId={beforeId}
       />
     </>
@@ -111,7 +216,7 @@ function Lines({ data }: { data: GeoJSON.FeatureCollection }) {
       data={data}
       fillPaint={false}
       linePaint={{
-        "line-color": resolvedTheme === "dark" ? "#9ecae1" : "#08306b",
+        "line-color": resolvedTheme === "dark" ? NAVY.dark : "#08286e",
         "line-width": ["match", ["get", "kind"], "river", 2.5, 1.25],
         "line-opacity": 0.9,
       }}
@@ -121,8 +226,9 @@ function Lines({ data }: { data: GeoJSON.FeatureCollection }) {
 }
 
 /**
- * Barangay polygons over an OpenFreeMap basemap. Missing tiles leave a blank background;
- * opened offline, it skips the basemap so the polygons still draw.
+ * Barangay polygons over OpenFreeMap's Liberty in LUNOP's colors, tilted so 3D buildings
+ * show when zoomed in. Missing tiles leave a blank background; opened offline, or if the
+ * style can't load, it skips the basemap so the polygons still draw.
  */
 export function BarangayMap({
   features,
@@ -150,7 +256,11 @@ export function BarangayMap({
   className?: string
 }) {
   const [offline] = useState(() => typeof navigator !== "undefined" && !navigator.onLine)
+  const styles = useBasemapStyles()
+  const base = offline || styles === null ? { blank: true } : styles ? { styles } : { blank: true, loading: true }
   const initialBounds = useMemo(() => bounds(features), [features])
+  // Panning, zooming out and "find my location" all stay inside this box.
+  const maxBounds = useMemo(() => pad(initialBounds, PAN_MARGIN), [initialBounds])
   const filled = useMemo(
     () => ({
       type: "FeatureCollection" as const,
@@ -172,7 +282,7 @@ export function BarangayMap({
 
   return (
     <div className={cn("relative h-96 w-full overflow-hidden rounded-md border", className)}>
-      <Map bounds={initialBounds} fitBoundsOptions={{ padding: 16 }} blank={offline} cooperativeGestures>
+      <Map bounds={initialBounds} fitBoundsOptions={{ padding: 16 }} maxBounds={maxBounds} pitch={PITCH} maxPitch={70} {...base} cooperativeGestures>
         <Polygons filled={filled} outlines={outlines} selected={highlight} onHover={onHover} onSelect={onSelect} />
         {lines && <Lines data={lines} />}
         {points.map((p) => (
@@ -196,7 +306,14 @@ export function BarangayMap({
             )}
           </MapMarker>
         ))}
-        <MapControls showZoom />
+        <MapControls
+          showZoom
+          showCompass
+          showLocate
+          showFullscreen
+          locateBounds={initialBounds}
+          onLocateOutside={() => toast.info("Your location is outside Iloilo City.")}
+        />
       </Map>
     </div>
   )
