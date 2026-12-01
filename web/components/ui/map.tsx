@@ -862,6 +862,10 @@ type MapControlsProps = {
   className?: string;
   /** Callback with user coordinates when located */
   onLocate?: (coords: { longitude: number; latitude: number }) => void;
+  /** Only fly to a location inside these bounds; outside, call `onLocateOutside` instead. */
+  locateBounds?: [[west: number, south: number], [east: number, north: number]];
+  /** Callback when the user's location falls outside `locateBounds` */
+  onLocateOutside?: (coords: { longitude: number; latitude: number }) => void;
 };
 
 const positionClasses = {
@@ -917,6 +921,8 @@ function MapControls({
   showFullscreen = false,
   className,
   onLocate,
+  locateBounds,
+  onLocateOutside,
 }: MapControlsProps) {
   const { map } = useMap();
   const [waitingForLocation, setWaitingForLocation] = useState(false);
@@ -942,6 +948,19 @@ function MapControls({
           longitude: pos.coords.longitude,
           latitude: pos.coords.latitude,
         };
+        if (locateBounds) {
+          const [[west, south], [east, north]] = locateBounds;
+          const inside =
+            coords.longitude >= west &&
+            coords.longitude <= east &&
+            coords.latitude >= south &&
+            coords.latitude <= north;
+          if (!inside) {
+            onLocateOutside?.(coords);
+            setWaitingForLocation(false);
+            return;
+          }
+        }
         map?.flyTo({
           center: [coords.longitude, coords.latitude],
           zoom: 14,
@@ -958,7 +977,7 @@ function MapControls({
       // prompt would leave the button disabled forever.
       { timeout: 10000 },
     );
-  }, [map, onLocate]);
+  }, [map, onLocate, locateBounds, onLocateOutside]);
 
   const handleFullscreen = useCallback(() => {
     const container = map?.getContainer();
