@@ -28,7 +28,12 @@ export const metadata: Metadata = {
     default: "LUNOP",
     template: "%s · LUNOP",
   },
-  description: "Leptospirosis Upsurge Nowcasting & Outbreak Prevention",
+  description:
+    "Leptospirosis early warning for Iloilo City: forecasts post-flood case surges, ranks barangays by exposure, and turns both into a timed response plan for the City Health Office.",
+  metadataBase: new URL("https://lunop.vercel.app"),
+  applicationName: "LUNOP",
+  openGraph: { siteName: "LUNOP", type: "website", locale: "en_PH" },
+  twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "LUNOP", statusBarStyle: "default" },
 }
 
