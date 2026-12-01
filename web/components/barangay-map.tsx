@@ -2,6 +2,7 @@
 
 import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl"
 import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { toast } from "sonner"
 
 import { Map, MapControls, MapGeoJSON, MapMarker, MarkerContent, MarkerPopup, MarkerTooltip, useMap } from "@/components/ui/map"
 import { paintStyle } from "@/lib/map-palette"
@@ -54,6 +55,26 @@ function bounds(features: BarangayFeature[]): [[number, number], [number, number
   return [
     [minX, minY],
     [maxX, maxY],
+  ]
+}
+
+/**
+ * How far past the city the map can pan, as a share of the city's width and height on
+ * each side. Just enough for the whole city to fit on a wide map (up to about 16:9);
+ * not enough to wander off to other towns.
+ */
+const PAN_MARGIN = { x: 0.45, y: 0.2 }
+
+/** `b` grown by `margin` of its width and height on every side. */
+function pad(
+  [[minX, minY], [maxX, maxY]]: [[number, number], [number, number]],
+  margin: { x: number; y: number },
+): [[number, number], [number, number]] {
+  const dx = (maxX - minX) * margin.x
+  const dy = (maxY - minY) * margin.y
+  return [
+    [minX - dx, minY - dy],
+    [maxX + dx, maxY + dy],
   ]
 }
 
@@ -229,6 +250,8 @@ export function BarangayMap({
   const styles = useBasemapStyles()
   const base = offline || styles === null ? { blank: true } : styles ? { styles } : { blank: true, loading: true }
   const initialBounds = useMemo(() => bounds(features), [features])
+  // Panning, zooming out and "find my location" all stay inside this box.
+  const maxBounds = useMemo(() => pad(initialBounds, PAN_MARGIN), [initialBounds])
   const filled = useMemo(
     () => ({
       type: "FeatureCollection" as const,
@@ -250,7 +273,7 @@ export function BarangayMap({
 
   return (
     <div className={cn("relative h-96 w-full overflow-hidden rounded-md border", className)}>
-      <Map bounds={initialBounds} fitBoundsOptions={{ padding: 16 }} pitch={PITCH} maxPitch={70} {...base} cooperativeGestures>
+      <Map bounds={initialBounds} fitBoundsOptions={{ padding: 16 }} maxBounds={maxBounds} pitch={PITCH} maxPitch={70} {...base} cooperativeGestures>
         <Polygons filled={filled} outlines={outlines} selected={highlight} onHover={onHover} onSelect={onSelect} />
         {lines && <Lines data={lines} />}
         {points.map((p) => (
@@ -274,7 +297,14 @@ export function BarangayMap({
             )}
           </MapMarker>
         ))}
-        <MapControls showZoom showCompass showLocate showFullscreen />
+        <MapControls
+          showZoom
+          showCompass
+          showLocate
+          showFullscreen
+          locateBounds={initialBounds}
+          onLocateOutside={() => toast.info("Your location is outside Iloilo City.")}
+        />
       </Map>
     </div>
   )
