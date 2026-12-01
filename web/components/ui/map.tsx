@@ -215,7 +215,7 @@ type MapProps = {
     dark?: MapStyleOption;
   };
   /**
-   * Use a transparent, tile-less basemap instead of the default Carto street
+   * Use a transparent, tile-less basemap instead of the default OpenFreeMap
    * basemap — a blank canvas. Used alone it renders nothing; add your own
    * layers on top (`<MapGeoJSON>`, `<MapArc>`, markers, etc.). Ideal for data
    * visualizations (choropleths, arcs, dot maps).
@@ -296,7 +296,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
   const mapStyles = useMemo(() => {
     // Explicit styles win. Otherwise `blank` opts into the transparent
-    // tile-less basemap; with neither, fall back to the Carto defaults.
+    // tile-less basemap; with neither, fall back to the OpenFreeMap defaults.
     if (stableStyles) {
       return {
         dark: stableStyles.dark ?? defaultStyles.dark,
