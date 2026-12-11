@@ -1,9 +1,9 @@
 {
- "issued": "2026-12-10",
- "data_as_of": "2026-12-09",
+ "issued": "2026-12-11",
+ "data_as_of": "2026-12-10",
  "variant": "rain_only",
  "level": "Normal",
- "ratio": 0.88,
+ "ratio": 0.89,
  "rain_peak_date": "2026-12-04",
  "weeks": [
   {
@@ -28,7 +28,7 @@
    "lo": 0,
    "hi": 6,
    "baseline": 2.5,
-   "ratio": 0.88
+   "ratio": 0.89
   },
   {
    "week_start": "2026-12-28",
