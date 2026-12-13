@@ -1,6 +1,6 @@
 {
- "issued": "2026-12-12",
- "data_as_of": "2026-12-11",
+ "issued": "2026-12-13",
+ "data_as_of": "2026-12-12",
  "variant": "rain_only",
  "level": "Normal",
  "ratio": 0.88,
@@ -32,11 +32,11 @@
   },
   {
    "week_start": "2026-12-28",
-   "expected": 1.6,
+   "expected": 1.7,
    "lo": 0,
    "hi": 5,
    "baseline": 2.5,
-   "ratio": 0.66
+   "ratio": 0.67
   }
  ],
  "drivers": [
