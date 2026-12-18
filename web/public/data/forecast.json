@@ -1,9 +1,9 @@
 {
- "issued": "2026-12-17",
- "data_as_of": "2026-12-16",
+ "issued": "2026-12-18",
+ "data_as_of": "2026-12-17",
  "variant": "rain_only",
  "level": "Normal",
- "ratio": 0.87,
+ "ratio": 0.88,
  "rain_peak_date": "2026-12-04",
  "weeks": [
   {
@@ -20,23 +20,23 @@
    "lo": 0,
    "hi": 6,
    "baseline": 2.5,
-   "ratio": 0.87
+   "ratio": 0.88
   },
   {
    "week_start": "2026-12-28",
-   "expected": 1.5,
+   "expected": 1.6,
    "lo": 0,
    "hi": 4,
    "baseline": 2.5,
-   "ratio": 0.62
+   "ratio": 0.64
   },
   {
    "week_start": "2027-01-04",
-   "expected": 1.2,
+   "expected": 1.4,
    "lo": 0,
    "hi": 4,
    "baseline": 2.3,
-   "ratio": 0.53
+   "ratio": 0.58
   }
  ],
  "drivers": [
