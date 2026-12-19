@@ -1,6 +1,6 @@
 {
- "issued": "2026-12-18",
- "data_as_of": "2026-12-17",
+ "issued": "2026-12-19",
+ "data_as_of": "2026-12-18",
  "variant": "rain_only",
  "level": "Normal",
  "ratio": 0.88,
@@ -36,7 +36,7 @@
    "lo": 0,
    "hi": 4,
    "baseline": 2.3,
-   "ratio": 0.58
+   "ratio": 0.59
   }
  ],
  "drivers": [
