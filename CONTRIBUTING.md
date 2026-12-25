@@ -1,5 +1,7 @@
 # Contributing
 
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 Follow the [quick start](README.md#quick-start) first. It covers prerequisites, installing and running the app.
