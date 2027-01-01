@@ -25,7 +25,7 @@ export function OfflineBanner({ lang = "en" }: { lang?: "en" | "fil" }) {
 
   const offlineText =
     lang === "fil"
-      ? `Walang signal. Datos mula noong ${issued ? fmtDate(issued, { year: "numeric" }) : "huli mong pagbisita"}.`
+      ? `Walang signal. Datos mula noong ${issued ? fmtDate(issued, { year: "numeric" }, "fil-PH") : "huli mong pagbisita"}.`
       : `Offline. Data from ${issued ? fmtDate(issued, { year: "numeric" }) : "your last visit"}.`
   const pendingText =
     lang === "fil"

@@ -11,6 +11,7 @@ export type Lang = "en" | "fil"
 const STORAGE_KEY = "lunop:lang"
 const LangContext = React.createContext<{ lang: Lang; setLang: (lang: Lang) => void } | null>(null)
 const listeners = new Set<() => void>()
+/** Set only when localStorage rejects the write. Otherwise storage is the source, so other tabs' changes are seen. */
 let memoryLang: Lang | null = null
 
 function readLang(): Lang {
@@ -51,11 +52,11 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   }, [lang])
 
   const setLang = React.useCallback((next: Lang) => {
-    memoryLang = next
     try {
       window.localStorage.setItem(STORAGE_KEY, next)
+      memoryLang = null
     } catch {
-      // Ignore storage failures in private browsing.
+      memoryLang = next
     }
     for (const fn of listeners) fn()
   }, [])

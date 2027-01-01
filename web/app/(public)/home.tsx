@@ -84,7 +84,7 @@ const copy = {
     evidenceTitle: "Sinubok sa mga nakaraang baha",
     evidenceDesc: "Bawat nakaraang baha ay ibinukod sa modelo at tinantiya na parang bagong pangyayari.",
     surgesValue: (caught: number, total: number) => `${caught} sa ${total}`,
-    surges: "mga nakaraang pagtaas ng kaso na nabigyan ng babala, gamit ang bagong datos",
+    surges: "mga nakaraang pagtaas ng kaso na nabigyan ng babala, gamit ang kamakailang datos ng kaso",
     peakValue: (weeks: string) => `±${weeks} linggo`,
     peak: "karaniwang agwat sa tinantiyang peak ng kaso",
     events: "malalakas na pag-ulan na sinuri, 2008–2022",
