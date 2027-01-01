@@ -29,6 +29,7 @@ export function ReportForm() {
   const t = copy[lang]
 
   const [barangays, setBarangays] = React.useState<Barangays | null>(null)
+  const [barangaysError, setBarangaysError] = React.useState(false)
   const [gps, setGps] = React.useState<GpsState>({ status: "idle" })
   const [psgc, setPsgc] = React.useState("")
   const [depth, setDepth] = React.useState<Depth | "">("")
@@ -41,8 +42,12 @@ export function ReportForm() {
 
   React.useEffect(() => {
     fetch("/data/barangays.geojson")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
+      })
       .then(setBarangays)
+      .catch(() => setBarangaysError(true))
   }, [])
 
   const names = React.useMemo(
@@ -140,6 +145,9 @@ export function ReportForm() {
                 {gps.status === "found" && <FieldDescription>{t.gpsFound(names.get(psgc) ?? psgc)}</FieldDescription>}
                 {gps.status === "outside" && <FieldDescription>{t.gpsOutside}</FieldDescription>}
                 {gps.status === "failed" && <FieldDescription>{t.gpsFailed}</FieldDescription>}
+                {barangaysError && (
+                  <FieldDescription className="text-destructive">{t.barangaysFailed}</FieldDescription>
+                )}
                 <Field>
                   <FieldLabel htmlFor="psgc">{t.orPick}</FieldLabel>
                   <Select value={psgc} onValueChange={pickBarangay}>
