@@ -38,7 +38,7 @@ const ICON: Record<RecommendationId, LucideIcon> = {
 const URGENT_H = 24
 
 /** The risk level as a square tag, colored on one scale everywhere. */
-export function LevelBadge({ level, size = "sm" }: { level: Level; size?: "sm" | "lg" }) {
+export function LevelBadge({ level, size = "sm", label }: { level: Level; size?: "sm" | "lg"; label?: string }) {
   return (
     <Badge
       variant={LEVEL_VARIANT[level]}
@@ -48,7 +48,7 @@ export function LevelBadge({ level, size = "sm" }: { level: Level; size?: "sm" |
       )}
     >
       {size === "lg" && <span aria-hidden className="size-2 bg-current" />}
-      {size === "lg" ? `${level} risk` : level}
+      {label ?? (size === "lg" ? `${level} risk` : level)}
     </Badge>
   )
 }
@@ -75,7 +75,7 @@ function Action({ r, n, state }: { r: Recommendation; n: number; state: EngineSt
 
   return (
     <details className="group border-b last:border-b-0">
-      <summary className="flex cursor-pointer list-none items-start gap-3 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+      <summary className="-mx-2 flex cursor-pointer list-none items-start gap-3 rounded-sm px-2 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         <span className="mt-0.5 w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">{String(n).padStart(2, "0")}</span>
         <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -90,7 +90,7 @@ function Action({ r, n, state }: { r: Recommendation; n: number; state: EngineSt
         <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
       </summary>
 
-      <dl className="mb-3 ml-8 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-l-2 border-primary/30 bg-muted/60 p-3 text-muted-foreground">
+      <dl className="mb-3 ml-8 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-l-2 border-primary/30 bg-muted/60 p-3 text-muted-foreground [&_dt]:font-medium">
         {r.target.length > 0 && (
           <>
             <dt>Where</dt>
@@ -168,7 +168,7 @@ export function DecisionCard({
         )}
 
         <details className="group mt-4 text-muted-foreground">
-          <summary className="flex cursor-pointer list-none items-center gap-1 font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+          <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
             <ChevronRightIcon className="size-4 transition-transform group-open:rotate-90" />
             Why {bulletin.level}?
           </summary>

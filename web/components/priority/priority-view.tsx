@@ -230,9 +230,17 @@ function Ranking({
                   {rows.map((r) => (
                     <TableRow
                       key={r.psgc}
+                      tabIndex={0}
+                      aria-selected={r.psgc === selected}
                       data-state={r.psgc === selected ? "selected" : undefined}
                       onClick={() => onSelect(r.psgc)}
-                      className="cursor-pointer"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault()
+                          onSelect(r.psgc)
+                        }
+                      }}
+                      className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                     >
                       <TableCell>{r.rank}</TableCell>
                       <TableCell className="font-medium whitespace-normal">
@@ -402,7 +410,7 @@ function Spots({
               key={s.id}
               type="button"
               onClick={() => onShow(s.psgc)}
-              className="flex flex-col gap-1 rounded-md border p-3 text-left hover:bg-muted"
+              className="flex flex-col gap-1 rounded-md border p-3 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
               <span className="flex flex-wrap items-center gap-2 font-medium">
                 {s.name}

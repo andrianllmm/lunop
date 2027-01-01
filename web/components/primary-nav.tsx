@@ -14,7 +14,7 @@ export function PrimaryNav() {
 
   return (
     <nav aria-label="Main" className="border-t border-border">
-      <Container className="flex overflow-x-auto [scrollbar-width:none]">
+      <Container className="scroll-fade-e flex overflow-x-auto [scrollbar-width:none] md:scroll-fade-none">
         {navGroups.map((group, i) => (
           <Fragment key={group.label}>
             {i > 0 && <span aria-hidden className="mx-2 my-3 w-px shrink-0 bg-border" />}

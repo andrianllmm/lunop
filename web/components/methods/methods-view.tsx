@@ -1,9 +1,11 @@
 "use client"
 
+import { ChevronRightIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Area, CartesianGrid, ComposedChart, Line, LineChart, ReferenceLine, Scatter, ScatterChart, XAxis, YAxis } from "recharts"
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { LevelBadge } from "@/components/decision-card"
+import { LoadError } from "@/components/load-error"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -66,14 +68,7 @@ export function MethodsView() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
-  if (error) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Couldn&apos;t load the test results</AlertTitle>
-        <AlertDescription>{error}</AlertDescription>
-      </Alert>
-    )
-  }
+  if (error) return <LoadError what="the test results" detail={error} />
 
   if (!perf) {
     return (
@@ -150,7 +145,7 @@ function EventStudy({ perf }: { perf: Performance }) {
       </SectionHeader>
       <CardContent>
         <ChartContainer config={eventConfig} className="aspect-auto h-56 w-full">
-          <LineChart data={data} margin={{ left: -16, right: 8, top: 8 }}>
+          <LineChart data={data} margin={{ left: -8, right: 8, top: 8 }}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="week"
@@ -211,7 +206,7 @@ function LagCurve({ perf }: { perf: Performance }) {
           </TabsList>
         </Tabs>
         <ChartContainer config={lagConfig} className="aspect-auto h-44 w-full">
-          <ComposedChart data={data} margin={{ left: -16, right: 8, top: 8 }}>
+          <ComposedChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="lag" tickLine={false} axisLine={false} tickFormatter={(k: number) => `${k} wk`} />
             <YAxis tickLine={false} axisLine={false} domain={["auto", "auto"]} tickFormatter={(v: number) => `${v.toFixed(2)}×`} />
@@ -254,7 +249,7 @@ function RainCheck({ perf }: { perf: Performance }) {
       </SectionHeader>
       <CardContent className="grid gap-6 md:grid-cols-[minmax(0,1fr)_14rem]">
         <ChartContainer config={rainConfig} className="aspect-square max-h-72 w-full">
-          <ScatterChart margin={{ left: -8, right: 8, top: 8, bottom: 8 }}>
+          <ScatterChart margin={{ left: 16, right: 12, top: 8, bottom: 20 }}>
             <CartesianGrid />
             <XAxis
               type="number"
@@ -263,7 +258,7 @@ function RainCheck({ perf }: { perf: Performance }) {
               domain={[0, max]}
               tickLine={false}
               axisLine={false}
-              label={{ value: "CCHAIN, mm per week", position: "insideBottom", offset: -4, className: "fill-muted-foreground text-xs" }}
+              label={{ value: "CCHAIN, mm per week", position: "insideBottom", offset: -12, className: "fill-muted-foreground text-xs" }}
             />
             <YAxis
               type="number"
@@ -272,7 +267,7 @@ function RainCheck({ perf }: { perf: Performance }) {
               domain={[0, max]}
               tickLine={false}
               axisLine={false}
-              label={{ value: "Open-Meteo", angle: -90, position: "insideLeft", offset: 16, className: "fill-muted-foreground text-xs" }}
+              label={{ value: "Open-Meteo", angle: -90, position: "insideLeft", offset: -4, style: { textAnchor: "middle" }, className: "fill-muted-foreground text-xs" }}
             />
             <ReferenceLine
               segment={[
@@ -362,8 +357,8 @@ function LeaveOneEventOut({ perf }: { perf: Performance }) {
                     </Badge>
                   )}
                 </TableCell>
-                <TableCell>{e.level.with_cases ?? "—"}</TableCell>
-                <TableCell>{e.level.rain_only ?? "—"}</TableCell>
+                <TableCell>{e.level.with_cases ? <LevelBadge level={e.level.with_cases} /> : "—"}</TableCell>
+                <TableCell>{e.level.rain_only ? <LevelBadge level={e.level.rain_only} /> : "—"}</TableCell>
                 <TableCell>{peakTiming(e.peak_error_weeks) ?? "—"}</TableCell>
                 <TableCell className="text-right">
                   {e.mae_weeks_1_6.with_cases["1"].toFixed(1)}{" "}
@@ -412,9 +407,14 @@ function Backtest({ perf }: { perf: Performance }) {
         <BacktestTable lines={table.main} />
 
         {table.ablations.length > 0 && (
-          <details className="rounded-lg border px-4 py-2 text-sm">
-            <summary className="cursor-pointer py-1 font-medium">Other versions tested, not used ({table.ablations.length})</summary>
-            <BacktestTable lines={table.ablations} />
+          <details className="group rounded-lg border px-4 py-2 text-sm">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-sm py-1 font-medium hover:text-primary focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+              <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+              Other versions tested, not used ({table.ablations.length})
+            </summary>
+            <div className="pt-2">
+              <BacktestTable lines={table.ablations} />
+            </div>
           </details>
         )}
 
@@ -471,7 +471,7 @@ function BacktestTable({ lines }: { lines: BacktestLine[] }) {
                 <TableCell key={i} className="text-right">
                   {v === null ? "—" : v.toFixed(2)}
                   {c !== null && (
-                    <span className={c < 0 ? "ml-1.5 text-chart-3" : "ml-1.5 text-destructive"}>{signedPct(c)}</span>
+                    <span className={c < 0 ? "ml-1.5 text-primary" : "ml-1.5 text-destructive"}>{signedPct(c)}</span>
                   )}
                 </TableCell>
               )
