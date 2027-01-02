@@ -140,10 +140,11 @@ export function ReportsView() {
                 <li key={r.client_id}>
                   <button
                     type="button"
+                    aria-pressed={r.client_id === selected}
                     onClick={() => setSelected(r.client_id)}
                     className={cn(
-                      "flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted",
-                      r.client_id === selected && "bg-muted",
+                      "flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                      r.client_id === selected && "bg-secondary text-secondary-foreground hover:bg-secondary",
                     )}
                   >
                     <span

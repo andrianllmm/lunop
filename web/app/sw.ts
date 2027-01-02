@@ -73,7 +73,7 @@ function tileXY(lon: number, lat: number, z: number) {
  */
 async function warmBasemap() {
   const styles = await caches.open(STYLE_CACHE)
-  await styles.addAll([`${OFM}/styles/positron`, `${OFM}/styles/dark`, `${OFM}/planet`])
+  await styles.addAll([`${OFM}/styles/liberty`, `${OFM}/planet`])
   const tilejson: { tiles: string[] } = await (await styles.match(`${OFM}/planet`))!.json()
   const tiles = await caches.open(TILES_CACHE)
   const urls: string[] = []

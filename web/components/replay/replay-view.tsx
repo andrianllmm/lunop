@@ -254,7 +254,7 @@ export function ReplayView() {
               </span>
               <Badge variant="outline">Reports are simulated</Badge>
             </div>
-            <p className="min-h-5 text-sm">
+            <p className="min-h-5 text-sm" aria-live="polite">
               {hovered ? (
                 <>
                   <span className="font-medium">{hovered.name}</span>
@@ -277,7 +277,8 @@ export function ReplayView() {
           <CardHeader>
             <CardTitle>Forecast vs actual</CardTitle>
             <CardDescription>
-              Weekly cases, with the 4-week forecast in force on {fmtDate(day.date)} ({day.bulletin.variant} model).
+              Weekly cases, with the 4-week forecast in force on {fmtDate(day.date)} (
+              {day.bulletin.variant === "with_cases" ? "with recent cases" : "rain only"}).
             </CardDescription>
           </CardHeader>
           <CardContent>

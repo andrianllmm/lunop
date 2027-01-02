@@ -11,18 +11,25 @@ import { Eyebrow } from "@/components/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getJSON, type Performance } from "@/lib/data"
 import { fmtDate } from "@/lib/format"
-import type { Forecast } from "@/lib/types"
+import type { Forecast, Level } from "@/lib/types"
 
-/** Landing page text. The Filipino is a draft; have a fluent speaker review it. */
+/** Landing page text in English and Filipino. */
 const copy = {
   en: {
+    locale: "en-US",
     eyebrow: "For the Iloilo City Health Office and residents",
     title: "Know when cases will rise after a flood, and where to act first.",
     desc: "LUNOP turns rainfall, flood hazard and community reports into a timed response plan for the City Health Office.",
     report: "Report flooding",
     dashboard: "Open dashboard",
     bulletin: "Current bulletin",
-    expected: (n: number, date: string) => `About ${n} cases a week expected by ${date}`,
+    levelLabel: {
+      Normal: "Normal risk",
+      Elevated: "Elevated risk",
+      High: "High risk",
+      Severe: "Severe risk",
+    } satisfies Record<Level, string>,
+    expected: (n: number, date: string) => `About ${n} ${n === 1 ? "case" : "cases"} a week expected by ${date}`,
     usual: (n: number) => `The usual is ${n} a week.`,
     issued: (date: string) => `Issued ${date}`,
     seePlan: "See what to do",
@@ -38,39 +45,50 @@ const copy = {
     ],
     evidenceTitle: "Tested on past floods",
     evidenceDesc: "Each flood was held out and forecast as if it were new.",
+    surgesValue: (caught: number, total: number) => `${caught} of ${total}`,
     surges: "past surges warned of, with recent case data",
+    peakValue: (weeks: string) => `±${weeks} wk`,
     peak: "average error in peak timing",
     events: "heavy-rain events tested, 2008–2022",
     why: "Floodwater spreads leptospirosis. In a Philippine study, admissions rose most about two weeks after heavy rain (Matsushita et al., 2018). That gap is the time to act.",
     methods: "Read the methods",
   },
   fil: {
-    eyebrow: "Para sa Iloilo City Health Office at mga residente",
-    title: "Alamin kung kailan tataas ang kaso pagkatapos ng baha, at kung saan unang kikilos.",
-    desc: "Ginagawa ng LUNOP na plano ng aksyon para sa City Health Office ang ulan, panganib ng baha at mga ulat ng komunidad.",
+    locale: "fil-PH",
+    eyebrow: "Para sa Iloilo City Health Office at sa mga residente",
+    title: "Alamin kung kailan tataas ang mga kaso pagkatapos ng baha, at kung saan dapat unang kumilos.",
+    desc: "Pinagsasama ng LUNOP ang datos ng ulan, panganib ng baha, at mga ulat ng komunidad para sa maagap na plano ng aksyon ng City Health Office.",
     report: "Mag-ulat ng baha",
     dashboard: "Buksan ang dashboard",
     bulletin: "Kasalukuyang bulletin",
-    expected: (n: number, date: string) => `Mga ${n} kaso bawat linggo ang inaasahan pagsapit ng ${date}`,
-    usual: (n: number) => `Karaniwan ay ${n} bawat linggo.`,
+    levelLabel: {
+      Normal: "Normal na panganib",
+      Elevated: "Bahagyang mataas na panganib",
+      High: "Mataas na panganib",
+      Severe: "Matinding panganib",
+    } satisfies Record<Level, string>,
+    expected: (n: number, date: string) => `Tinatayang ${n} kaso bawat linggo pagsapit ng ${date}`,
+    usual: (n: number) => `Ang karaniwan ay ${n} bawat linggo.`,
     issued: (date: string) => `Inilabas noong ${date}`,
     seePlan: "Tingnan ang dapat gawin",
-    unavailable: "Hindi ma-load ang kasalukuyang bulletin.",
-    forTitle: "Ano ang magagawa mo rito",
+    unavailable: "Hindi makuha ang kasalukuyang bulletin.",
+    forTitle: "Ang magagawa mo rito",
     reportDesc: "Para sa mga residente at barangay health worker. Magpadala ng ulat ng baha sa loob ng 30 segundo, kahit walang signal.",
-    dashboardDesc: "Para sa mga health officer. Inaasahang kaso, mga barangay na uunahin at ang mga aksyong dapat gawin ngayon.",
+    dashboardDesc: "Para sa mga health officer. Mga inaasahang kaso, mga barangay na dapat unahin, at mga aksyong kailangang gawin ngayon.",
     howTitle: "Paano ito gumagana",
     steps: [
-      { title: "Tantiyahin ang pagtaas", desc: "Inaasahang kaso bawat linggo at ang posibleng rurok, mula sa ulan." },
-      { title: "Iranggo ang mga barangay", desc: "Lawak ng bahain, populasyon at mga ulat ng baha ang nagpapasya kung saan uunahin." },
-      { title: "Kumilos sa tamang oras", desc: "Prophylaxis, abiso, paghahanap ng kaso at kahandaan ng ospital, bawat isa may takdang oras." },
+      { title: "Tantiyahin ang pagtaas ng kaso", desc: "Inaasahang bilang ng kaso bawat linggo at kung kailan ito pinakamataas, batay sa mga nakaraang pag-ulan." },
+      { title: "Tukuyin ang mga uunahing barangay", desc: "Lawak ng lugar na bahain, populasyon, at mga ulat ng baha ang batayan kung saan unang kikilos." },
+      { title: "Kumilos sa tamang oras", desc: "Prophylaxis, abiso, paghahanap ng mga kaso, at kahandaan ng ospital—bawat isa ay may takdang oras." },
     ],
     evidenceTitle: "Sinubok sa mga nakaraang baha",
-    evidenceDesc: "Bawat baha ay itinabi at tinantiya na parang bago.",
-    surges: "nakaraang pagtaas na nabigyan ng babala, gamit ang datos ng kaso",
-    peak: "karaniwang mali sa oras ng rurok",
-    events: "malakas na ulan na sinubok, 2008–2022",
-    why: "Ikinakalat ng baha ang leptospirosis. Sa isang pag-aaral sa Pilipinas, pinakamataas ang pagpasok sa ospital mga dalawang linggo pagkatapos ng malakas na ulan (Matsushita et al., 2018). Iyan ang panahon para kumilos.",
+    evidenceDesc: "Bawat nakaraang baha ay ibinukod sa modelo at tinantiya na parang bagong pangyayari.",
+    surgesValue: (caught: number, total: number) => `${caught} sa ${total}`,
+    surges: "mga nakaraang pagtaas ng kaso na nabigyan ng babala, gamit ang kamakailang datos ng kaso",
+    peakValue: (weeks: string) => `±${weeks} linggo`,
+    peak: "karaniwang agwat sa tinantiyang peak ng kaso",
+    events: "malalakas na pag-ulan na sinuri, 2008–2022",
+    why: "Naikakalat ng tubig-baha ang leptospirosis. Sa isang pag-aaral sa Pilipinas, pinakamarami ang naoospital mga dalawang linggo pagkatapos ng malakas na ulan (Matsushita et al., 2018). Iyon ang panahon upang kumilos nang maaga.",
     methods: "Basahin ang pamamaraan",
   },
 }
@@ -118,7 +136,7 @@ export function Home() {
             </div>
           </div>
 
-          <div className="rounded-md bg-background p-6 text-foreground shadow-xl md:p-8">
+          <div className="rounded-md border border-border bg-background p-6 text-foreground shadow-xl md:p-8 dark:border-border-strong">
             <Eyebrow>{t.bulletin}</Eyebrow>
             {forecast === undefined ? (
               <div className="mt-4 flex flex-col gap-3">
@@ -128,14 +146,14 @@ export function Home() {
               </div>
             ) : forecast && peak ? (
               <div className="mt-4 flex flex-col gap-4">
-                <LevelBadge level={forecast.level} size="lg" />
+                <LevelBadge level={forecast.level} size="lg" label={t.levelLabel[forecast.level]} />
                 <p className="font-heading text-2xl leading-snug font-bold md:text-3xl">
-                  {t.expected(Math.round(peak.expected), fmtDate(peak.week_start))}
+                  {t.expected(Math.round(peak.expected), fmtDate(peak.week_start, {}, t.locale))}
                 </p>
                 <p className="text-muted-foreground">
-                  {t.usual(Math.round(peak.baseline))} {t.issued(fmtDate(forecast.issued, { year: "numeric" }))}
+                  {t.usual(Math.round(peak.baseline))} {t.issued(fmtDate(forecast.issued, { year: "numeric" }, t.locale))}
                 </p>
-                <Link href="/dashboard" className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">
+                <Link href="/dashboard" className="inline-flex w-fit items-center gap-1.5 font-semibold text-primary hover:underline">
                   {t.seePlan}
                   <ArrowRightIcon aria-hidden className="size-4" />
                 </Link>
@@ -216,10 +234,13 @@ export function Home() {
             {loeo ? (
               [
                 {
-                  value: `${Math.round(loeo.alerts_with_cases.hit_rate_high * loeo.alerts_with_cases.surges)} of ${loeo.alerts_with_cases.surges}`,
+                  value: t.surgesValue(
+                    Math.round(loeo.alerts_with_cases.hit_rate_high * loeo.alerts_with_cases.surges),
+                    loeo.alerts_with_cases.surges,
+                  ),
                   label: t.surges,
                 },
-                { value: `±${loeo.peak_error_abs_mean.toFixed(1)} wk`, label: t.peak },
+                { value: t.peakValue(loeo.peak_error_abs_mean.toFixed(1)), label: t.peak },
                 { value: String(loeo.events), label: t.events },
               ].map((s) => (
                 <div key={s.label} className="flex flex-col gap-1 bg-background py-5 sm:px-5 sm:first:pl-0">

@@ -48,7 +48,7 @@ export function StatusPage({
               <li key={p.href}>
                 <Link
                   href={p.href}
-                  className="group flex items-center justify-between gap-4 py-4 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                  className="group -mx-2 flex items-center justify-between gap-4 rounded-sm px-2 py-4 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <span className="flex flex-col">
                     <span className="font-heading text-lg font-semibold text-primary group-hover:underline">{p.label}</span>

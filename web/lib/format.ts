@@ -1,8 +1,8 @@
 const TZ = "Asia/Manila"
 
 /** "Jul 13" from a calendar date. */
-export function fmtDate(date: string, opts: Intl.DateTimeFormatOptions = {}) {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+export function fmtDate(date: string, opts: Intl.DateTimeFormatOptions = {}, locale = "en-US") {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     timeZone: "UTC",

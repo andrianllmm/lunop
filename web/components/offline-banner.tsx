@@ -11,7 +11,7 @@ import { fmtDate } from "@/lib/format"
 import type { Forecast } from "@/lib/types"
 
 /** "Offline. Data from {date}." on every page, plus queued reports (PRD F7). */
-export function OfflineBanner() {
+export function OfflineBanner({ lang = "en" }: { lang?: "en" | "fil" }) {
   const online = useOnline()
   const { pending } = useOutbox()
   const [issued, setIssued] = React.useState<string | null>(null)
@@ -23,12 +23,21 @@ export function OfflineBanner() {
 
   if (online && pending === 0) return null
 
+  const offlineText =
+    lang === "fil"
+      ? `Walang signal. Datos mula noong ${issued ? fmtDate(issued, { year: "numeric" }, "fil-PH") : "huli mong pagbisita"}.`
+      : `Offline. Data from ${issued ? fmtDate(issued, { year: "numeric" }) : "your last visit"}.`
+  const pendingText =
+    lang === "fil"
+      ? `${pending} ulat ang nakapila para ipadala.`
+      : `${pending} ${pending === 1 ? "report" : "reports"} waiting to send.`
+
   return (
     <Alert variant={online ? "default" : "destructive"}>
       <WifiOffIcon />
       <AlertTitle>
-        {!online && `Offline. Data from ${issued ? fmtDate(issued, { year: "numeric" }) : "your last visit"}.`}
-        {pending > 0 && ` ${pending} ${pending === 1 ? "report" : "reports"} waiting to send.`}
+        {!online && offlineText}
+        {pending > 0 && `${!online ? " " : ""}${pendingText}`}
       </AlertTitle>
     </Alert>
   )

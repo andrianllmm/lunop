@@ -14,10 +14,14 @@ export function Container({ className, ...props }: React.ComponentProps<"div">) 
  */
 export function Masthead({
   strip,
+  tagline = "Leptospirosis early warning for Iloilo City",
+  shortTagline = "Leptospirosis early warning",
   actions,
   nav,
 }: {
   strip: React.ReactNode
+  tagline?: React.ReactNode
+  shortTagline?: React.ReactNode
   actions?: React.ReactNode
   nav?: React.ReactNode
 }) {
@@ -36,11 +40,11 @@ export function Masthead({
           <Logo className="size-10 md:size-11" />
           <span className="flex flex-col leading-none">
             <span className="font-heading text-xl font-bold tracking-[0.12em] md:text-2xl">LUNOP</span>
-            <span className="mt-1 hidden text-xs text-muted-foreground min-[440px]:block md:hidden">Leptospirosis early warning</span>
+            <span className="mt-1 hidden text-xs text-muted-foreground min-[440px]:block md:hidden">{shortTagline}</span>
           </span>
         </Link>
         <p className="hidden max-w-64 border-l border-border pl-4 font-mono text-[10px] leading-snug tracking-[0.14em] text-muted-foreground uppercase md:block">
-          Leptospirosis early warning for Iloilo City
+          {tagline}
         </p>
         {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
       </Container>

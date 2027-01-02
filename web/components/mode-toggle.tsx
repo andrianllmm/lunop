@@ -12,6 +12,7 @@ export function ModeToggle() {
     <Button
       variant="ghost"
       size="icon"
+      title="Toggle light and dark theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <SunIcon className="scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />

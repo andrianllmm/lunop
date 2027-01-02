@@ -63,6 +63,14 @@ export function OverviewView() {
   if (!forecast || !geo || !state || !now) return <Skeleton className="h-[40rem] w-full" />
 
   const peak = forecast.weeks.reduce((a, b) => (b.expected > a.expected ? b : a))
+  const expectedCases = Math.round(peak.expected)
+  const usualCases = Math.round(peak.baseline)
+  const vsUsual =
+    expectedCases > usualCases
+      ? `Up from the usual ${usualCases} for this time of year.`
+      : expectedCases < usualCases
+        ? `Below the usual ${usualCases} for this time of year.`
+        : `In line with the usual ${usualCases} for this time of year.`
   const age = daysBetween(forecast.issued, now, config.utc_offset_h)
   const hovered = hover ? rank.get(hover) : undefined
   const top = state.ranked.filter((r) => r.weight > 0).slice(0, TOP_LIST)
@@ -89,10 +97,10 @@ export function OverviewView() {
         </div>
         <div className="flex max-w-3xl flex-col gap-3">
           <h2 id="situation" className="text-3xl leading-tight font-bold md:text-4xl">
-            About {Math.round(peak.expected)} cases a week expected by {fmtDate(peak.week_start)}
+            About {expectedCases} {expectedCases === 1 ? "case" : "cases"} a week expected by {fmtDate(peak.week_start)}
           </h2>
           <p className="text-lg text-muted-foreground">
-            Up from the usual {Math.round(peak.baseline)} for this time of year.
+            {vsUsual}
             {forecast.variant === "rain_only" && " Based on recent heavy rain, not on reported cases."}
           </p>
         </div>
@@ -186,7 +194,7 @@ export function OverviewView() {
             </Table>
             <Link
               href="/priority"
-              className="mt-auto flex h-12 items-center justify-between border-t px-4 text-sm font-medium text-primary hover:bg-muted"
+              className="mt-auto flex h-12 items-center justify-between border-t px-4 text-sm font-medium text-primary hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             >
               See all barangays
               <ArrowRightIcon aria-hidden className="size-4" />
