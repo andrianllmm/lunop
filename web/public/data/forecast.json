@@ -1,10 +1,10 @@
 {
- "issued": "2027-01-01",
- "data_as_of": "2026-12-31",
+ "issued": "2027-01-02",
+ "data_as_of": "2027-01-01",
  "variant": "rain_only",
  "level": "Normal",
- "ratio": 0.63,
- "rain_peak_date": "2027-01-07",
+ "ratio": 0.62,
+ "rain_peak_date": "2027-01-11",
  "weeks": [
   {
    "week_start": "2026-12-28",
@@ -12,31 +12,31 @@
    "lo": 0,
    "hi": 4,
    "baseline": 2.5,
-   "ratio": 0.63
+   "ratio": 0.62
   },
   {
    "week_start": "2027-01-04",
-   "expected": 1.3,
+   "expected": 1.2,
    "lo": 0,
    "hi": 4,
    "baseline": 2.3,
-   "ratio": 0.54
+   "ratio": 0.53
   },
   {
    "week_start": "2027-01-11",
    "expected": 1.2,
    "lo": 0,
-   "hi": 4,
+   "hi": 3,
    "baseline": 2.2,
-   "ratio": 0.57
+   "ratio": 0.53
   },
   {
    "week_start": "2027-01-18",
-   "expected": 1.3,
+   "expected": 1.1,
    "lo": 0,
-   "hi": 4,
+   "hi": 3,
    "baseline": 2.1,
-   "ratio": 0.63
+   "ratio": 0.54
   }
  ],
  "drivers": []
